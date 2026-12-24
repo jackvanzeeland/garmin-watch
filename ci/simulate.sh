@@ -24,12 +24,16 @@ open_it() {     # file, name for the pictures
 
 open_it "bin/$app.prg" "$app"
 
+# The same file again, fed made-up data, so every part of the screen is drawn.
 case $app in
-    Timeline) jungle=timeline ;;
-    RunSplits) jungle=run ;;
-    *) exit 0 ;;
+    DayRing) folder=day-ring/preview; jungle=preview ;;
+    Timeline) folder=training-screens/preview; jungle=timeline ;;
+    RunSplits) folder=training-screens/preview; jungle=run ;;
 esac
 openssl genrsa 4096 2>/dev/null | openssl pkcs8 -topk8 -inform PEM -outform DER -nocrypt -out /tmp/key.der
 root=$PWD
-(cd training-screens/preview && monkeyc -f $jungle.jungle -d fr965 -o "$root/bin/$app-sample.prg" -y /tmp/key.der) || exit 1
+(cd $folder && monkeyc -f $jungle.jungle -d fr965 -o "$root/bin/$app-sample.prg" -y /tmp/key.der) || exit 1
 open_it "bin/$app-sample.prg" "$app-sample"
+
+# Garmin's simulator prints any crash to the log.
+if grep -hiE "error|exception|watchdog" $out/*sample.log "$out/$app.log"; then exit 1; fi

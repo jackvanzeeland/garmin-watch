@@ -6,20 +6,6 @@ heart rate: midnight at the bottom, noon at the top, workouts as orange and red 
 The numbers: weather, UV, date, time, notifications, watch battery, body battery, heart rate,
 stress, active minutes today, recovery time and steps.
 
-## Build
-Put this folder next to `garmin-face`, then in Terminal, in this folder:
-
-    bash build.sh
-
-It uses the Garmin SDK and developer key already set up for `garmin-face`. To look first
-in the simulator, open this folder in VS Code and press F5. The simulator makes up its own
-heart rate, so the ring won't look like a real day.
-
-## Put it on the watch
-1. Close Garmin Express, plug the watch in and copy `bin/DayRing.prg` to `GARMIN/APPS`.
-   A Mac needs a file transfer app such as OpenMTP for this.
-2. Unplug it. On the watch, hold the menu button, choose Watch Face and pick Day Ring.
-
 ## Extras
 - **Ghost:** yesterday's heart rate is a faint line behind today's wave. It starts on the second day.
 - **Workout badges:** each recorded workout is marked on its hill: a ball for basketball, a shoe
