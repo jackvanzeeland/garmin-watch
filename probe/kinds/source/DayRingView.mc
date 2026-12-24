@@ -130,7 +130,7 @@ class DayRingView extends WatchUi.WatchFace {
             if (slot >= 0 && slot < 144 && _log.get(slot) > 110) {
                 var bpm = _log.get(slot);
                 var half = barLength(bpm) / 2.0;
-                var at = polar(c, RING + (half > 13 ? half : 13), angle(slot + 0.5));
+                var at = polar(c, RING + (half > 14 ? half : 14), angle(slot + 0.5));
                 Ink.sport(dc, job[1], at[0], at[1], Ink.heartColor(bpm));
             }
         }

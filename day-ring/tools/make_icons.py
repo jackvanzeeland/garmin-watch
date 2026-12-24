@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','resources','fonts')
 LINE=32; W=128; H=64
 # letter, code point in the icon set, size
-ICONS=[('c',0xF015F,27),('f',0xF0DFA,26),('s',0xF15C8,26),('b',0xF0806,24),('d',0xF01E6,25)]
+ICONS=[('c',0xF015F,27),('f',0xF0DFA,26),('s',0xF15C8,28),('b',0xF0806,24),('d',0xF01E6,25)]
 im=Image.new('L',(W,H),0); x=y=1; lines=[]
 for letter,code,size in ICONS:
     f=ImageFont.truetype(sys.argv[1],size); g=Image.new('L',(64,64),0); ImageDraw.Draw(g).text((16,48),chr(code),font=f,fill=255,anchor='ls')

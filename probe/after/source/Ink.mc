@@ -167,7 +167,7 @@ module Ink {
     // the hill's own color keeps all of it readable on a hill narrower than it.
     function sport(dc, kind, x, y, hill) {
         pen(dc, hill);
-        dc.fillCircle(x, y, 13);
+        dc.fillCircle(x, y, 14);
         var letter = (kind == Activity.SPORT_BASKETBALL) ? "b"
             : ((kind == Activity.SPORT_RUNNING) ? "s" : "d");
         glyph(dc, letter, x, y, 0x000000);
@@ -179,14 +179,15 @@ module Ink {
             return;
         }
         var wet = (kind == :rain || kind == :snow);
-        var cy = wet ? y - (k * 0.25) : y;
+        var cy = wet ? y - 5 : y;
         glyph(dc, "c", x, cy, SKY);
+        // Rain or snow, just clear of the cloud.
         for (var i = -1; wet && i <= 1; i += 1) {
-            var dx = x + (i * k * 0.5);
+            var dx = x + (i * 7);
             if (kind == :rain) {
-                stroke(dc, dx + 1, cy + (k * 0.72), dx - 1, cy + (k * 1.08), 2);
+                stroke(dc, dx + 1, cy + 12, dx - 1, cy + 17, 2);
             } else {
-                dc.fillCircle(dx, cy + (k * 0.9), 2);
+                dc.fillCircle(dx, cy + 14, 1);
             }
         }
     }
