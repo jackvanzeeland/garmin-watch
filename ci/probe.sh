@@ -10,4 +10,4 @@ root=$PWD
 simulator >/dev/null 2>&1 & sleep 8
 timeout 400 monkeydo bin/$app.prg fr965 >$out/$app.log 2>&1 & sleep 18
 import -window root /tmp/a.png; convert /tmp/a.png -crop 454x454+114+259 +repage $out/$app.png; cat $out/$app.log
-[ $app = design ] && { sleep 14; import -window root /tmp/a.png; convert /tmp/a.png -crop 454x454+114+259 +repage $out/$app-aod.png; }; [ $app = bg ] && { sleep 330; cat $out/$app.log; import -window root /tmp/a.png; convert /tmp/a.png $out/bg2.png; }; exit 0
+[[ $app = design || $app = lateaod ]] && { sleep 14; import -window root /tmp/a.png; convert /tmp/a.png -crop 454x454+114+259 +repage $out/$app-aod.png; }; [ $app = bg ] && { sleep 330; cat $out/$app.log; import -window root /tmp/a.png; convert /tmp/a.png $out/bg2.png; }; exit 0
