@@ -5,9 +5,9 @@ import sys, os
 from PIL import Image, ImageDraw, ImageFont
 src=sys.argv[1]; root=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'); out=os.path.join(root,'resources','fonts')
 date=''.join(sorted(set('SunMonTueWedThuFriSatJanFebMarAprMayJunJulAugSepOctNovDec 0123456789')))
-FONTS=[('TimeBold','TIME',600,96,'0123456789:'),('TimeThin','TIME_THIN',300,96,'0123456789:'),
- ('DateText','DATE',500,26,date),('DateThin','DATE_THIN',400,25,date),('BodyText','TEXT',500,24,' -.0123456789CFUV°'),
- ('BodyBold','BOLD',600,24,'-.%0123456789hk'),('BigNumber','BIG',600,36,'-0123456789'),('SmallText','SMALL',500,22,' 0123456789AMP')]
+FONTS=[('TimeBold','TIME',600,100,'0123456789:'),('TimeThin','TIME_THIN',300,96,'0123456789:'),
+ ('DateText','DATE',500,30,date),('DateThin','DATE_THIN',400,25,date),('BodyText','TEXT',500,28,' -.0123456789CFUV°'),
+ ('BodyBold','BOLD',600,28,'-.%0123456789hk'),('BigNumber','BIG',600,41,'-0123456789'),('SmallText','SMALL',500,25,' 0123456789AMP')]
 bases=[]; xml=[]
 for id,const,w,size,chars in FONTS:
     f=ImageFont.truetype(os.path.join(src,f'barlow-{w}.ttf'),size)

@@ -97,7 +97,7 @@ class PreviewView extends DayRingView {
 
     function onUpdate(dc) {
         _updates += 1;
-        if (_updates == 25) { _asleep = true; }
+        if (_updates == 4) { _asleep = true; }
         DayRingView.onUpdate(dc);
     }
 }
