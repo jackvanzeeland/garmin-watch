@@ -11,13 +11,12 @@ using Toybox.WatchUi;
 // Always on: date, time and thin workout marks, redrawn each minute. Garmin
 // allows 10% of the screen's pixels there.
 class DayRingView extends WatchUi.WatchFace {
-    hidden const RING = 190;        // where the wave starts, from the center
-
     hidden var _metrics;
     hidden var _log;
     hidden var _asleep = false;
     hidden var _dimWhenAsleep = false;
     hidden var _minute = -1;
+    hidden var _ring as Ring or Null = null;
 
     hidden var _time;
     hidden var _timeThin;
@@ -35,6 +34,7 @@ class DayRingView extends WatchUi.WatchFace {
     }
 
     function onLayout(dc) {
+        _ring = new Ring(dc.getWidth() / 2);
         _dimWhenAsleep = System.getDeviceSettings().requiresBurnInProtection;
         _time = WatchUi.loadResource(Rez.Fonts.TimeBold);
         _timeThin = WatchUi.loadResource(Rez.Fonts.TimeThin);
@@ -72,6 +72,7 @@ class DayRingView extends WatchUi.WatchFace {
             _minute = clock.min;
             _metrics.update();
             _log.update();
+            (_ring as Ring).update(_log, ((clock.hour * 60) + clock.min) / 10.0);
         } else if (!_asleep) {
             _metrics.updateHeart();
         }
@@ -93,44 +94,17 @@ class DayRingView extends WatchUi.WatchFace {
 
     hidden function drawRing(dc, c, clock) {
         var now = ((clock.hour * 60) + clock.min) / 10.0;
-        // Yesterday's outline, behind today's wave
-        Ink.pen(dc, 0x7A8494);
-        dc.setPenWidth(2);
-        for (var g = 0; g < 143; g += 1) {
-            var y0 = _log.yesterday(g);
-            var y1 = _log.yesterday(g + 1);
-            if (y0 > 0 && y1 > 0) {
-                var p = polar(c, RING + barLength(y0), angle(g + 0.5));
-                var q = polar(c, RING + barLength(y1), angle(g + 1.5));
-                dc.drawLine(p[0], p[1], q[0], q[1]);
-            }
-        }
-
-        for (var i = 0; i < 144; i += 1) {
-            var a = angle(i + 0.5);
-            var s = Math.sin(a);
-            var k = Math.cos(a);
-            var bpm = _log.get(i);
-            if (i > now || bpm == 0) {
-                Ink.pen(dc, Ink.FAINT);
-                dc.fillRectangle(c + (191 * s) - 1, c - (191 * k) - 1, 2, 2);
-            } else {
-                var before = between(i, i - 1);
-                var after = between(i, i + 1);
-                // Each piece runs a pixel past the next one's start, so no seam shows.
-                wavePiece(dc, c, i, i + 0.65, before, bpm);
-                wavePiece(dc, c, i + 0.5, i + 1.15, bpm, after);
-            }
-        }
+        var ring = _ring as Ring;
+        ring.draw(dc);
 
         // What each workout was, on its hill
         for (var w = 0; w < _metrics.workouts.size(); w += 1) {
             var job = _metrics.workouts[w] as Lang.Array<Lang.Number>;
             var slot = job[0];
-            if (slot >= 0 && slot < 144 && _log.get(slot) > 110) {
-                var bpm = _log.get(slot);
-                var half = barLength(bpm) / 2.0;
-                var at = polar(c, RING + (half > 14 ? half : 14), angle(slot + 0.5));
+            if (slot >= 0 && slot < 144 && ring.bpm(slot) > 110) {
+                var bpm = ring.bpm(slot);
+                var half = ring.height(bpm) / 2.0;
+                var at = polar(c, ring.INNER + (half > 14.5 ? half : 14.5), angle(slot + 0.5));
                 Ink.sport(dc, job[1], at[0], at[1], Ink.heartColor(bpm));
             }
         }
@@ -139,35 +113,14 @@ class DayRingView extends WatchUi.WatchFace {
         var t = angle(now);
         Ink.pen(dc, Ink.WHITE);
         dc.fillPolygon([
-            polar(c, 187, t),
-            polar(c, 177, t - 0.045),
-            polar(c, 177, t + 0.045)
+            polar(c, 184, t),
+            polar(c, 174, t - 0.045),
+            polar(c, 174, t + 0.045)
         ]);
 
         // Noon and midnight marks step aside while the pointer passes them.
-        if (now < 68 || now > 76) { Ink.sun(dc, c, 52, 10, Ink.AMBER); }
-        if (now > 4 && now < 140) { Ink.moon(dc, c, 403, 8, Ink.SKY); }
-    }
-
-    // Half a slot of the wave, rising or falling from one heart rate to another.
-    hidden function wavePiece(dc, c, from, to, bpm0, bpm1) {
-        var a0 = angle(from);
-        var a1 = angle(to);
-        Ink.pen(dc, Ink.heartColor((bpm0 + bpm1) / 2.0));
-        dc.fillPolygon([
-            polar(c, RING, a0),
-            polar(c, RING + barLength(bpm0), a0),
-            polar(c, RING + barLength(bpm1), a1),
-            polar(c, RING, a1)
-        ]);
-    }
-
-    // Heart rate where a slot meets its neighbor.
-    hidden function between(slot, next) {
-        var here = _log.get(slot);
-        var there = (next < 0 || next > 143) ? here : _log.get(next);
-        if (there == 0) { there = here; }
-        return (here + there) / 2.0;
+        if (now < 68 || now > 76) { Ink.sun(dc, c, 54, 10, Ink.AMBER); }
+        if (now > 4 && now < 140) { Ink.moon(dc, c, 401, 8, Ink.SKY); }
     }
 
     hidden function drawFace(dc, c, clock) {
@@ -211,11 +164,13 @@ class DayRingView extends WatchUi.WatchFace {
         Ink.timer(dc, c + 105, 285, 12.5, Ink.MAGENTA);
         middle(dc, c + 105, 330, _big, FontBase.BIG, m.active, Ink.WHITE);
 
-        // Notifications and watch battery, either side of the seconds
-        Ink.bubble(dc, c - 112, 246, 10, Ink.SOFT);
-        left(dc, c - 96, 254, _bold, FontBase.BOLD, m.notifications, Ink.WHITE);
-        Ink.battery(dc, c + 72, 246, 11, m.charge, Ink.GREEN);
-        left(dc, c + 88, 254, _bold, FontBase.BOLD, m.charge.format("%d") + "%", Ink.WHITE);
+        // Notifications and watch battery, the same distance from the center
+        Ink.bubble(dc, c - 122, 246, 10, Ink.SOFT);
+        left(dc, c - 106, 254, _bold, FontBase.BOLD, m.notifications, Ink.WHITE);
+        var charge = m.charge.format("%d") + "%";
+        x = c + 132 - dc.getTextWidthInPixels(charge, _bold);
+        Ink.battery(dc, x - 16, 246, 11, m.charge, Ink.GREEN);
+        left(dc, x, 254, _bold, FontBase.BOLD, charge, Ink.WHITE);
 
         // Recovery time and steps
         var rw = dc.getTextWidthInPixels(m.recovery, _bold);
@@ -238,21 +193,22 @@ class DayRingView extends WatchUi.WatchFace {
         var turn = (step - 1.5) * 0.2;
 
         // Thinner marks on a very long training day keep it under the 10%.
+        var ring = _ring as Ring;
         var busy = 0;
         for (var j = 0; j < 144; j += 1) {
-            if (_log.get(j) > 110) { busy += 1; }
+            if (ring.bpm(j) > 110) { busy += 1; }
         }
 
         dc.setPenWidth(busy > 36 ? 1 : 2);
         for (var i = 0; i < 144; i += 1) {
-            var bpm = _log.get(i);
+            var bpm = ring.bpm(i);
             if (bpm > 110) {
                 var a = angle(i + 0.5 + turn);
                 var s = Math.sin(a);
                 var k = Math.cos(a);
-                var end = RING + barLength(bpm);
+                var end = ring.INNER + ring.height(bpm);
                 Ink.pen(dc, Ink.mix(0x000000, Ink.heartColor(bpm), 0.55));
-                dc.drawLine(c + (RING * s), c - (RING * k), c + (end * s), c - (end * k));
+                dc.drawLine(c + (ring.INNER * s), c - (ring.INNER * k), c + (end * s), c - (end * k));
             }
         }
         middle(dc, c + dx, 129 + dy, _dateThin, FontBase.DATE_THIN, _metrics.date, 0x787E88);
@@ -268,13 +224,6 @@ class DayRingView extends WatchUi.WatchFace {
 
     hidden function polar(c, r, a) as Graphics.Point2D {
         return [c + (r * Math.sin(a)), c - (r * Math.cos(a))];
-    }
-
-    hidden function barLength(bpm) {
-        var over = bpm - 45;
-        if (over < 0) { over = 0; }
-        if (over > 125) { over = 125; }
-        return 4 + (over * 29 / 125.0);
     }
 
     hidden function timeText(clock) {
