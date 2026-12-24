@@ -111,8 +111,9 @@ class DayRingView extends WatchUi.WatchFace {
             } else {
                 var before = between(i, i - 1);
                 var after = between(i, i + 1);
-                wavePiece(dc, c, i - 0.05, i + 0.55, before, bpm);
-                wavePiece(dc, c, i + 0.5, i + 1.05, bpm, after);
+                // Each piece runs a pixel past the next one's start, so no seam shows.
+                wavePiece(dc, c, i, i + 0.65, before, bpm);
+                wavePiece(dc, c, i + 0.5, i + 1.15, bpm, after);
             }
         }
 

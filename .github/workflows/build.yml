@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# A newer push replaces a build that is still running.
+concurrency:
+  group: build
+  cancel-in-progress: true
+
 env:
   # Garmin's SDK, the device files and the simulator.
   IMAGE: ghcr.io/matco/connectiq-tester@sha256:802009faf9d65f4c321c059038272e027a79b120cf932abbb00856ae7cc4204f
