@@ -1,0 +1,110 @@
+using Toybox.Activity;
+using Toybox.Application;
+using Toybox.Lang;
+
+// Day Ring with a made-up day: the same sample numbers as the approved design
+// picture. Only the preview build includes this file.
+// After 25 seconds it switches to the always-on look.
+
+// A run at 6:30 and basketball at noon, up to 5:42 PM.
+const SAMPLE_TODAY = [
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 60, 68, 75, 82, 86, 88, 90, 92, 100, 84,
+        66, 116, 140, 137, 112, 96, 97, 95, 96, 94, 91, 90, 88, 84, 80, 78, 74, 72,
+        71, 0, 74, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    ] as Lang.Array<Lang.Number>;
+
+const SAMPLE_YESTERDAY = [
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    ] as Lang.Array<Lang.Number>;
+
+class PreviewLog extends HeartLog {
+    function initialize() {
+        HeartLog.initialize();
+        _bins = SAMPLE_TODAY;
+        _ghost = SAMPLE_YESTERDAY;
+    }
+
+    function update() {
+    }
+
+    function save() {
+    }
+}
+
+class PreviewMetrics extends Metrics {
+    function initialize() {
+        Metrics.initialize();
+    }
+
+    // Reads the simulator first, so that code still runs, then shows the samples.
+    function update() {
+        Metrics.update();
+        date = "Thu 24 Dec";
+        temp = "19°F";
+        uv = "UV 0";
+        uvHigh = false;
+        sky = :cloud;
+        battery = "39";
+        stress = "--";
+        active = "54";
+        recovery = "17h";
+        steps = "9.4k";
+        notifications = "25";
+        charge = 75;
+        workouts = [[74, Activity.SPORT_RUNNING]] as Lang.Array;
+        updateHeart();
+    }
+
+    function updateHeart() {
+        Metrics.updateHeart();
+        heart = "80";
+    }
+}
+
+class PreviewClock {
+    var hour = 15;
+    var min = 25;
+    var sec = 11;
+}
+
+class PreviewView extends DayRingView {
+    hidden var _updates = 0;
+
+    function initialize() {
+        DayRingView.initialize();
+        _log = new PreviewLog();
+        _metrics = new PreviewMetrics();
+    }
+
+    hidden function timeNow() {
+        return new PreviewClock();
+    }
+
+    function onUpdate(dc) {
+        _updates += 1;
+        if (_updates == 9999) { _asleep = true; }
+        DayRingView.onUpdate(dc);
+    }
+}
+
+class PreviewApp extends Application.AppBase {
+    function initialize() {
+        AppBase.initialize();
+    }
+
+    function getInitialView() {
+        return [ new PreviewView(), new DayRingTouch() ];
+    }
+}

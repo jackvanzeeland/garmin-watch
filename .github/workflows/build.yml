@@ -1,93 +1,28 @@
-name: Build watch files
-
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-# A newer push replaces a build that is still running.
-concurrency:
-  group: build
-  cancel-in-progress: true
-
+name: Probe
+on: {push: {branches: [day-probe]}}
+permissions: {contents: write}
 env:
-  # Garmin's SDK, the device files and the simulator.
   IMAGE: ghcr.io/matco/connectiq-tester@sha256:802009faf9d65f4c321c059038272e027a79b120cf932abbb00856ae7cc4204f
-
 jobs:
-  build:
+  sim:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
+    strategy: {fail-fast: false, matrix: {app: [before, after, kinds, design]}}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Build the four files
-        run: docker run --rm -v "$PWD:/app" -w /app --entrypoint /bin/bash "$IMAGE" ci/build.sh
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: watch-files
-          path: bin/*.prg
-          if-no-files-found: error
-
-  simulate:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        app: [DayRing, BlackTie, Timeline, RunSplits]
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: watch-files
-          path: bin
-
-      - name: Open it in Garmin's simulator
-        run: docker run --rm -v "$PWD:/app" -w /app --entrypoint /bin/bash "$IMAGE" ci/simulate.sh ${{ matrix.app }}
-
+      - run: docker run --rm -v "$PWD:/app" -w /app --entrypoint /bin/bash "$IMAGE" ci/probe.sh ${{ matrix.app }}
       - uses: actions/upload-artifact@v4
         if: always()
-        with:
-          name: simulator-${{ matrix.app }}
-          path: bin/sim/
-          if-no-files-found: ignore
-
-  # Puts the files on the "built" branch and the simulator's pictures in the README.
-  publish:
-    needs: [build, simulate]
+        with: {name: "sim-${{ matrix.app }}", path: bin/sim/}
+  out:
+    needs: sim
+    if: always()
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/download-artifact@v4
-        with:
-          path: /tmp/out
-
-      - name: Refresh the README pictures
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p pictures && cp /tmp/out/simulator-*/pictures/*.png pictures/
-          git add pictures
-          # A push made with this job's own token never starts another build, and
-          # [skip ci] says so again.
-          git diff --cached --quiet || { git commit -qm "Refresh the simulator pictures [skip ci]" && git push origin HEAD:main; }
-
-      - name: Save the files to the built branch
-        run: |
-          source=$(git rev-parse --short "$GITHUB_SHA")
-          git checkout --orphan built
-          git rm -rfq . && git clean -fdxq
-          cp /tmp/out/watch-files/*.prg .
-          mkdir pictures && cp /tmp/out/simulator-*/pictures/*.png pictures/
-          git add -A && git commit -qm "Built from $source"
-          git push -f origin built
+        with: {path: /tmp/out}
+      - run: |
+          git config user.name probe; git config user.email probe@users.noreply.github.com
+          git checkout --orphan day-probe-out; git rm -rfq .; git clean -fdxq
+          cp /tmp/out/*/* .; git add -A; git commit -qm probe; git push -f origin day-probe-out
