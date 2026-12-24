@@ -1,0 +1,15 @@
+WARNING: fr965: /app/times/source/BlackTieView.mc:123,12: Cannot determine if container access is using container type.
+WARNING: fr965: /app/times/source/BlackTieView.mc:128,12: Cannot determine if container access is using container type.
+WARNING: fr965: /app/times/source/BlackTieView.mc:131,8: Cannot determine if container access is using container type.
+WARNING: fr965: /app/times/source/BlackTieView.mc:132,8: Cannot determine if container access is using container type.
+WARNING: fr965: /app/times/source/BlackTieView.mc:149,12: Cannot determine if container access is using container type.
+BUILD SUCCESSFUL
+n 0 mem 11112 of 126784
+n 6 mem 11112 of 126784
+n 12 mem 11112 of 126784
+n 18 mem 11112 of 126784
+n 24 mem 11112 of 126784
+n 30 mem 11112 of 126784
+n 36 mem 11112 of 126784
+n 42 mem 11112 of 126784
+n 48 mem 11112 of 126784

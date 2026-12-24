@@ -1,0 +1,52 @@
+== DayRing.prg
+WARNING: fr965: /app/day-ring/source/DayRingView.mc:127,12: Cannot determine if container access is using container type.
+WARNING: fr965: /app/day-ring/source/Metrics.mc:139,28: Statement is not reachable.
+BUILD SUCCESSFUL
+== BlackTie.prg
+WARNING: fr965: /app/dress-face/source/BlackTieView.mc:123,12: Cannot determine if container access is using container type.
+WARNING: fr965: /app/dress-face/source/BlackTieView.mc:128,12: Cannot determine if container access is using container type.
+WARNING: fr965: /app/dress-face/source/BlackTieView.mc:131,8: Cannot determine if container access is using container type.
+WARNING: fr965: /app/dress-face/source/BlackTieView.mc:132,8: Cannot determine if container access is using container type.
+WARNING: fr965: /app/dress-face/source/BlackTieView.mc:149,12: Cannot determine if container access is using container type.
+BUILD SUCCESSFUL
+== Timeline.prg
+BUILD SUCCESSFUL
+WARNING: fr965: /app/training-screens/source/shared/Ui.mc:30,12: Cannot determine if container access is using container type.
+WARNING: fr965: /app/training-screens/source/shared/Ui.mc:122,8: Cannot determine if container access is using container type.
+WARNING: fr965: /app/training-screens/source/shared/Ui.mc:126,12: Cannot determine if container access is using container type.
+WARNING: fr965: /app/training-screens/source/timeline/HrTrack.mc:39,16: Cannot determine if container access is using container type.
+WARNING: fr965: /app/training-screens/source/timeline/TimelineView.mc:98,8: Cannot determine if container access is using container type.
+WARNING: fr965: /app/training-screens/source/timeline/TimelineView.mc:99,8: Cannot determine if container access is using container type.
+WARNING: fr965: /app/training-screens/source/timeline/TimelineView.mc:101,12: Cannot determine if container access is using container type.
+WARNING: fr965: /app/training-screens/source/timeline/TimelineView.mc:101,35: Cannot determine if container access is using container type.
+WARNING: fr965: /app/training-screens/source/timeline/TimelineView.mc:102,12: Cannot determine if container access is using container type.
+WARNING: fr965: /app/training-screens/source/timeline/TimelineView.mc:102,36: Cannot determine if container access is using container type.
+WARNING: fr965: /app/training-screens/source/timeline/TimelineView.mc:116,12: Cannot determine if container access is using container type.
+WARNING: fr965: /app/training-screens/source/timeline/TimelineView.mc:119,12: Cannot determine if container access is using container type.
+WARNING: fr965: /app/training-screens/source/timeline/TimelineView.mc:125,8: Cannot determine if container access is using container type.
+WARNING: fr965: /app/training-screens/source/timeline/TimelineView.mc:129,12: Cannot determine if container access is using container type.
+WARNING: fr965: /app/training-screens/source/timeline/TimelineView.mc:130,12: Cannot determine if container access is using container type.
+== RunSplits.prg
+WARNING: fr965: /app/training-screens/source/run/RunView.mc:110,12: Cannot determine if container access is using container type.
+WARNING: fr965: /app/training-screens/source/shared/Ui.mc:30,12: Cannot determine if container access is using container type.
+WARNING: fr965: /app/training-screens/source/shared/Ui.mc:122,8: Cannot determine if container access is using container type.
+WARNING: fr965: /app/training-screens/source/shared/Ui.mc:126,12: Cannot determine if container access is using container type.
+BUILD SUCCESSFUL
+total 936
+-rw-r--r-- 1 root root 862508 Dec 24 21:36 BlackTie.prg
+-rw-r--r-- 1 root root  39564 Dec 24 21:36 DayRing.prg
+-rw-r--r-- 1 root root  18908 Dec 24 21:36 RunSplits.prg
+-rw-r--r-- 1 root root  18700 Dec 24 21:36 Timeline.prg
+drwxr-xr-x 3 root root   4096 Dec 24 21:36 external-mir
+drwxr-xr-x 4 root root   4096 Dec 24 21:36 gen
+drwxr-xr-x 2 root root   4096 Dec 24 21:36 internal-mir
+== BlackTie
+     0x20000c " (failure in conversion from UTF8_STRING to ANSI_X3.4-1968)": ("simulator" "Simulator")  682x960+0+0  +0+0
+     0x200003 "simulator": ("simulator" "Simulator")  200x200+0+0  +0+0
+     0x200001 "simulator": ("simulator" "Simulator")  10x10+10+10  +10+10
+BUILD SUCCESSFUL
+== BlackTie-sample
+     0x20000c " (failure in conversion from UTF8_STRING to ANSI_X3.4-1968)": ("simulator" "Simulator")  682x960+0+0  +0+0
+     0x200003 "simulator": ("simulator" "Simulator")  200x200+0+0  +0+0
+     0x200001 "simulator": ("simulator" "Simulator")  10x10+10+10  +10+10
+exit 0
