@@ -7,23 +7,19 @@ on:
 permissions:
   contents: read
 
+env:
+  # Garmin's SDK, the device files and the simulator.
+  IMAGE: ghcr.io/matco/connectiq-tester@sha256:802009faf9d65f4c321c059038272e027a79b120cf932abbb00856ae7cc4204f
+
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      # Holds Garmin's SDK, the device files and the simulator.
-      IMAGE: ghcr.io/matco/connectiq-tester@sha256:802009faf9d65f4c321c059038272e027a79b120cf932abbb00856ae7cc4204f
     steps:
       - uses: actions/checkout@v4
 
       - name: Build the three files
         run: docker run --rm -v "$PWD:/app" -w /app --entrypoint /bin/bash "$IMAGE" ci/build.sh
-
-      - name: Run them in Garmin's simulator
-        id: sim
-        continue-on-error: true
-        run: docker run --rm -v "$PWD:/app" -w /app --entrypoint /bin/bash "$IMAGE" ci/simulate.sh
 
       - uses: actions/upload-artifact@v4
         with:
@@ -31,9 +27,28 @@ jobs:
           path: bin/*.prg
           if-no-files-found: error
 
+  simulate:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [DayRing, Timeline, RunSplits]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: watch-files
+          path: bin
+
+      - name: Open it in Garmin's simulator
+        run: docker run --rm -v "$PWD:/app" -w /app --entrypoint /bin/bash "$IMAGE" ci/simulate.sh ${{ matrix.app }}
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: simulator
+          name: simulator-${{ matrix.app }}
           path: bin/sim/
           if-no-files-found: ignore

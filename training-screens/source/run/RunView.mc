@@ -105,7 +105,7 @@ class RunView extends WatchUi.DataField {
 
     // Taller is faster. The split under way is the teal bar on the right.
     function _drawSplits(dc, done, current) {
-        var paces = [];
+        var paces = [] as Lang.Array<Lang.Numeric>;
         for (var i = 0; i < done.size(); i++) {
             paces.add(done[i]);
         }
