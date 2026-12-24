@@ -29,6 +29,11 @@ class HeartLog {
         return bridged(_bins, i);
     }
 
+    // The day these readings belong to.
+    function day() {
+        return _day;
+    }
+
     // The same slot, yesterday.
     function yesterday(i) {
         return bridged(_ghost, i);
@@ -37,14 +42,14 @@ class HeartLog {
     // A slot's own reading. Up to half an hour with none, between two real
     // readings, is drawn as a straight line from one to the other. A longer
     // stretch stays empty, so the ring never makes up a workout or a nap.
-    hidden function bridged(day as Lang.Array<Lang.Number>, i as Lang.Number) as Lang.Number {
-        if (day[i] > 0) { return day[i]; }
+    hidden function bridged(bins as Lang.Array<Lang.Number>, i as Lang.Number) as Lang.Number {
+        if (bins[i] > 0) { return bins[i]; }
         var a = i - 1;
-        while (a >= 0 && i - a < MAX_GAP && day[a] == 0) { a -= 1; }
+        while (a >= 0 && i - a < MAX_GAP && bins[a] == 0) { a -= 1; }
         var b = i + 1;
-        while (b < BINS && b - i < MAX_GAP && day[b] == 0) { b += 1; }
-        if (a < 0 || b >= BINS || day[a] == 0 || day[b] == 0 || b - a - 1 > MAX_GAP) { return 0; }
-        return day[a] + ((day[b] - day[a]) * (i - a) / (b - a));
+        while (b < BINS && b - i < MAX_GAP && bins[b] == 0) { b += 1; }
+        if (a < 0 || b >= BINS || bins[a] == 0 || bins[b] == 0 || b - a - 1 > MAX_GAP) { return 0; }
+        return bins[a] + ((bins[b] - bins[a]) * (i - a) / (b - a));
     }
 
     // Call once a minute.

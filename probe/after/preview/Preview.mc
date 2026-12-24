@@ -38,6 +38,7 @@ class PreviewLog extends HeartLog {
     }
 
     function update() {
+        _day = 1;
     }
 
     function save() {
