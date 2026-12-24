@@ -5,8 +5,8 @@ module FontBase {
     const TIME_THIN = 68;
     const DATE = 23;
     const DATE_THIN = 18;
-    const TEXT = 24;
-    const BOLD = 20;
-    const BIG = 28;
+    const TEXT = 23;
+    const BOLD = 19;
+    const BIG = 27;
     const SMALL = 18;
 }
