@@ -1,0 +1,8 @@
+<drawables>
+    <bitmap id="LauncherIcon" filename="launcher_icon.png"/>
+    <bitmap id="Dial" filename="Dial.png" automaticPalette="false" dithering="none"/>
+    <bitmap id="Hub" filename="Hub.png" automaticPalette="false" dithering="none"/>
+    <bitmap id="DialDim" filename="DialDim.png" automaticPalette="false" dithering="none"/>
+    <bitmap id="HubDim" filename="HubDim.png" automaticPalette="false" dithering="none"/>
+    <bitmap id="Pin" filename="Pin.png" automaticPalette="false" dithering="none"/>
+</drawables>
