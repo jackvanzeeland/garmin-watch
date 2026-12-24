@@ -1,0 +1,39 @@
+name: Build watch files
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Holds Garmin's SDK, the device files and the simulator.
+      IMAGE: ghcr.io/matco/connectiq-tester@sha256:802009faf9d65f4c321c059038272e027a79b120cf932abbb00856ae7cc4204f
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the three files
+        run: docker run --rm -v "$PWD:/app" -w /app --entrypoint /bin/bash "$IMAGE" ci/build.sh
+
+      - name: Run them in Garmin's simulator
+        id: sim
+        continue-on-error: true
+        run: docker run --rm -v "$PWD:/app" -w /app --entrypoint /bin/bash "$IMAGE" ci/simulate.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: watch-files
+          path: bin/*.prg
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator
+          path: bin/sim/
+          if-no-files-found: ignore
