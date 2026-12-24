@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build the three files
+      - name: Build the four files
         run: docker run --rm -v "$PWD:/app" -w /app --entrypoint /bin/bash "$IMAGE" ci/build.sh
 
       - uses: actions/upload-artifact@v4
@@ -40,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [DayRing, Timeline, RunSplits]
+        app: [DayRing, BlackTie, Timeline, RunSplits]
     steps:
       - uses: actions/checkout@v4
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the three watch files. Runs inside the image named in build.yml.
+# Builds the four watch files. Runs inside the image named in build.yml.
 # The signing key is made fresh here and thrown away with the container.
 set -uo pipefail
 root=$PWD
@@ -12,6 +12,7 @@ build() {
     (cd "$1" && monkeyc -f "$2" -d fr965 -o "$root/bin/$3" -y /tmp/key.der -r -w) || failed=1
 }
 build day-ring monkey.jungle DayRing.prg
+build dress-face monkey.jungle BlackTie.prg
 build training-screens timeline.jungle Timeline.prg
 build training-screens run.jungle RunSplits.prg
 rm -f bin/*.debug.xml

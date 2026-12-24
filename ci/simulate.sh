@@ -1,6 +1,6 @@
 #!/bin/bash
 # Opens one watch file in Garmin's simulator and saves pictures and a log.
-# Usage: ci/simulate.sh DayRing|Timeline|RunSplits
+# Usage: ci/simulate.sh DayRing|BlackTie|Timeline|RunSplits
 set -uo pipefail
 app=$1
 out=bin/sim
@@ -27,6 +27,7 @@ open_it "bin/$app.prg" "$app"
 # The same file again, fed made-up data, so every part of the screen is drawn.
 case $app in
     DayRing) folder=day-ring/preview; jungle=preview ;;
+    BlackTie) folder=dress-face/preview; jungle=preview ;;
     Timeline) folder=training-screens/preview; jungle=timeline ;;
     RunSplits) folder=training-screens/preview; jungle=run ;;
 esac
@@ -39,7 +40,9 @@ open_it "bin/$app-sample.prg" "$app-sample"
 mkdir -p $out/pictures
 cut() { convert "$out/$1.png" -crop 600x600+41+186 +repage -strip "$out/pictures/$2.png"; }
 cut "$app-sample-1" "$app"
-if [ "$app" = DayRing ]; then cut "$app-sample-2" "$app-always-on"; fi
+case $app in
+    DayRing|BlackTie) cut "$app-sample-2" "$app-always-on" ;;
+esac
 
 # Garmin's simulator prints any crash to the log.
 if grep -hiE "error|exception|watchdog" $out/*sample.log "$out/$app.log"; then exit 1; fi
