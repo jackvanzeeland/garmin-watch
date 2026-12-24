@@ -11,13 +11,21 @@ using Toybox.WatchUi;
 // Always on: date, time and thin workout marks, redrawn each minute. Garmin
 // allows 10% of the screen's pixels there.
 class DayRingView extends WatchUi.WatchFace {
-    hidden const RING = 190;        // where the wave starts, from the center
+    // The dots and the wave share one line, LINE pixels from the center. At rest
+    // the wave is REST thick, with the line through its middle, and it rises
+    // outward from there. The watch can move the whole picture a few pixels
+    // against burn-in, so nothing goes past 218 of the screen's 227.
+    hidden const LINE = 190;
+    hidden const REST = 5;
+    hidden const RING = 187.5;      // the wave's inner edge
 
     hidden var _metrics;
     hidden var _log;
     hidden var _asleep = false;
     hidden var _dimWhenAsleep = false;
     hidden var _minute = -1;
+    hidden var _wave = [] as Lang.Array<Lang.Number>;
+    hidden var _waveAt = -1;
 
     hidden var _time;
     hidden var _timeThin;
@@ -106,20 +114,15 @@ class DayRingView extends WatchUi.WatchFace {
             }
         }
 
+        if (_waveAt != now) { readWave(now); }
         for (var i = 0; i < 144; i += 1) {
-            var a = angle(i + 0.5);
-            var s = Math.sin(a);
-            var k = Math.cos(a);
-            var bpm = _log.get(i);
-            if (i > now || bpm == 0) {
+            if (hasWave(i)) {
+                waveSlot(dc, c, i, now);
+            } else if (i + 0.5 > now + 0.35 || i + 1 <= now) {
+                var a = angle(i + 0.5);
                 Ink.pen(dc, Ink.FAINT);
-                dc.fillRectangle(c + (191 * s) - 1, c - (191 * k) - 1, 2, 2);
-            } else {
-                var before = between(i, i - 1);
-                var after = between(i, i + 1);
-                // Each piece runs a pixel past the next one's start, so no seam shows.
-                wavePiece(dc, c, i, i + 0.65, before, bpm);
-                wavePiece(dc, c, i + 0.5, i + 1.15, bpm, after);
+                dc.fillRectangle(Math.round(c + (LINE * Math.sin(a)) - 1),
+                    Math.round(c - (LINE * Math.cos(a)) - 1), 2, 2);
             }
         }
 
@@ -130,7 +133,7 @@ class DayRingView extends WatchUi.WatchFace {
             if (slot >= 0 && slot < 144 && _log.get(slot) > 110) {
                 var bpm = _log.get(slot);
                 var half = barLength(bpm) / 2.0;
-                var at = polar(c, RING + (half > 14 ? half : 14), angle(slot + 0.5));
+                var at = polar(c, RING + (half > 14.5 ? half : 14.5), angle(slot + 0.5));
                 Ink.sport(dc, job[1], at[0], at[1], Ink.heartColor(bpm));
             }
         }
@@ -139,35 +142,86 @@ class DayRingView extends WatchUi.WatchFace {
         var t = angle(now);
         Ink.pen(dc, Ink.WHITE);
         dc.fillPolygon([
-            polar(c, 187, t),
-            polar(c, 177, t - 0.045),
-            polar(c, 177, t + 0.045)
+            polar(c, 184, t),
+            polar(c, 174, t - 0.045),
+            polar(c, 174, t + 0.045)
         ]);
 
         // Noon and midnight marks step aside while the pointer passes them.
-        if (now < 68 || now > 76) { Ink.sun(dc, c, 52, 10, Ink.AMBER); }
-        if (now > 4 && now < 140) { Ink.moon(dc, c, 403, 8, Ink.SKY); }
+        if (now < 68 || now > 76) { Ink.sun(dc, c, 54, 10, Ink.AMBER); }
+        if (now > 4 && now < 140) { Ink.moon(dc, c, 401, 8, Ink.SKY); }
     }
 
-    // Half a slot of the wave, rising or falling from one heart rate to another.
-    hidden function wavePiece(dc, c, from, to, bpm0, bpm1) {
+    // Today's readings up to now, looked up once a minute instead of each second.
+    hidden function readWave(now) {
+        _waveAt = now;
+        _wave = [] as Lang.Array<Lang.Number>;
+        for (var i = 0; i < 144; i += 1) {
+            _wave.add(i <= now ? _log.get(i) : 0);
+        }
+    }
+
+    hidden function hasWave(slot) {
+        return slot >= 0 && slot < 144 && _wave[slot] > 0;
+    }
+
+    // One ten-minute slot of the wave, in two halves. The last slot stops at now.
+    hidden function waveSlot(dc, c, i, now) {
+        var last = !hasWave(i + 1);
+        var end = (last && now < i + 1) ? now : i + 1;
+        var mid = (end > i + 0.5) ? i + 0.5 : end;
+        Ink.pen(dc, Ink.heartColor(rate(i + 0.25)));
+        // Each piece runs a pixel past the next one's start, so no seam shows.
+        wavePiece(dc, c, i, (mid == end && last) ? mid : mid + 0.15, now);
+        if (!hasWave(i - 1)) { roundEnd(dc, c, i); }
+        if (end > mid) {
+            Ink.pen(dc, Ink.heartColor(rate(i + 0.75)));
+            wavePiece(dc, c, mid, last ? end : end + 0.15, now);
+        }
+        if (last) { roundEnd(dc, c, end); }
+    }
+
+    hidden function wavePiece(dc, c, from, to, now) {
         var a0 = angle(from);
         var a1 = angle(to);
-        Ink.pen(dc, Ink.heartColor((bpm0 + bpm1) / 2.0));
         dc.fillPolygon([
             polar(c, RING, a0),
-            polar(c, RING + barLength(bpm0), a0),
-            polar(c, RING + barLength(bpm1), a1),
+            polar(c, RING + height(from, now), a0),
+            polar(c, RING + height(to, now), a1),
             polar(c, RING, a1)
         ]);
     }
 
-    // Heart rate where a slot meets its neighbor.
-    hidden function between(slot, next) {
-        var here = _log.get(slot);
-        var there = (next < 0 || next > 143) ? here : _log.get(next);
-        if (there == 0) { there = here; }
-        return (here + there) / 2.0;
+    hidden function roundEnd(dc, c, slot) {
+        var at = polar(c, LINE, angle(slot));
+        dc.fillCircle(at[0], at[1], 2);
+    }
+
+    // The wave's thickness at a point of the day. It eases down to REST at both
+    // ends of a stretch, so the wave runs into the dots instead of stopping short.
+    hidden function height(at, now) {
+        var i = at.toNumber();
+        var from = i;
+        while (i - from < 2 && hasWave(from - 1)) { from -= 1; }
+        var to = i;
+        while (to - i < 2 && hasWave(to)) { to += 1; }
+        if (to > now) { to = now; }
+        var room = at - from;
+        if (to - at < room) { room = to - at; }
+        if (room < 0) { room = 0; }
+        var ease = (room > 1) ? 1.0 : room * (2.0 - room);
+        return REST + ((barLength(rate(at)) - REST) * ease);
+    }
+
+    // Heart rate at a point of the day, in a straight line from the middle of
+    // one slot to the middle of the next.
+    hidden function rate(at) {
+        var i = (at + 143.5).toNumber() - 144;
+        var a = hasWave(i) ? _wave[i] : 0;
+        var b = hasWave(i + 1) ? _wave[i + 1] : 0;
+        if (a == 0) { return b; }
+        if (b == 0) { return a; }
+        return a + ((b - a) * (at - i - 0.5));
     }
 
     hidden function drawFace(dc, c, clock) {
@@ -211,11 +265,13 @@ class DayRingView extends WatchUi.WatchFace {
         Ink.timer(dc, c + 105, 285, 12.5, Ink.MAGENTA);
         middle(dc, c + 105, 330, _big, FontBase.BIG, m.active, Ink.WHITE);
 
-        // Notifications and watch battery, either side of the seconds
-        Ink.bubble(dc, c - 112, 246, 10, Ink.SOFT);
-        left(dc, c - 96, 254, _bold, FontBase.BOLD, m.notifications, Ink.WHITE);
-        Ink.battery(dc, c + 72, 246, 11, m.charge, Ink.GREEN);
-        left(dc, c + 88, 254, _bold, FontBase.BOLD, m.charge.format("%d") + "%", Ink.WHITE);
+        // Notifications and watch battery, the same distance from the center
+        Ink.bubble(dc, c - 122, 246, 10, Ink.SOFT);
+        left(dc, c - 106, 254, _bold, FontBase.BOLD, m.notifications, Ink.WHITE);
+        var charge = m.charge.format("%d") + "%";
+        x = c + 132 - dc.getTextWidthInPixels(charge, _bold);
+        Ink.battery(dc, x - 16, 246, 11, m.charge, Ink.GREEN);
+        left(dc, x, 254, _bold, FontBase.BOLD, charge, Ink.WHITE);
 
         // Recovery time and steps
         var rw = dc.getTextWidthInPixels(m.recovery, _bold);
@@ -274,7 +330,7 @@ class DayRingView extends WatchUi.WatchFace {
         var over = bpm - 45;
         if (over < 0) { over = 0; }
         if (over > 125) { over = 125; }
-        return 4 + (over * 29 / 125.0);
+        return REST + (over * 25 / 125.0);
     }
 
     hidden function timeText(clock) {

@@ -6,7 +6,8 @@ using Toybox.Lang;
 // picture. Only the preview build includes this file.
 // After 25 seconds it switches to the always-on look.
 
-// A run at 6:30 and basketball at noon, up to 5:42 PM.
+// A run at 6:30 and basketball at noon, up to 5:42 PM. The 0 at 4:10 PM is a
+// missing reading, which the ring should draw across.
 const SAMPLE_TODAY = [
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -43,6 +44,25 @@ class PreviewLog extends HeartLog {
     }
 }
 
+// The newest samples empty, as they are on the watch while you move.
+class PreviewSample {
+    var when = null;
+    var data = null;
+    function initialize(value) {
+        data = value;
+    }
+}
+
+class PreviewSamples {
+    hidden var _left = [null, null, -1, 35];
+    function next() {
+        if (_left.size() == 0) { return null; }
+        var value = _left[0];
+        _left = _left.slice(1, null);
+        return new PreviewSample(value);
+    }
+}
+
 class PreviewMetrics extends Metrics {
     function initialize() {
         Metrics.initialize();
@@ -57,7 +77,7 @@ class PreviewMetrics extends Metrics {
         uvHigh = false;
         sky = :cloud;
         battery = "39";
-        stress = "--";
+        stress = (newestValid(new PreviewSamples()) as Lang.Number).format("%d");
         active = "54";
         recovery = "17h";
         steps = "9.4k";
