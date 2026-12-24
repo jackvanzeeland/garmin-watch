@@ -22,21 +22,21 @@ class DayRingTouch extends WatchUi.WatchFaceDelegate {
 
     // What is drawn at a spot. x counts from the center, y from the top.
     function kindAt(x, y) {
-        if (x < -140 || x > 140) { return null; }
-        if (y >= 64 && y < 101) { return Complications.COMPLICATION_TYPE_CURRENT_WEATHER; }
-        if (y >= 101 && y < 138) { return Complications.COMPLICATION_TYPE_CALENDAR_EVENTS; }
-        if (y >= 234 && y < 264) {
+        if (x < -150 || x > 150) { return null; }
+        if (y >= 66 && y < 102) { return Complications.COMPLICATION_TYPE_CURRENT_WEATHER; }
+        if (y >= 102 && y < 138) { return Complications.COMPLICATION_TYPE_CALENDAR_EVENTS; }
+        if (y >= 236 && y < 268) {
             if (x < -45) { return Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT; }
             if (x > 45) { return Complications.COMPLICATION_TYPE_BATTERY; }
             return null;
         }
-        if (y >= 264 && y < 341) {
-            if (x < -70) { return Complications.COMPLICATION_TYPE_BODY_BATTERY; }
+        if (y >= 268 && y < 346) {
+            if (x < -71) { return Complications.COMPLICATION_TYPE_BODY_BATTERY; }
             if (x < 0) { return Complications.COMPLICATION_TYPE_HEART_RATE; }
-            if (x < 70) { return Complications.COMPLICATION_TYPE_STRESS; }
+            if (x < 71) { return Complications.COMPLICATION_TYPE_STRESS; }
             return Complications.COMPLICATION_TYPE_INTENSITY_MINUTES;
         }
-        if (y >= 341 && y < 388) {
+        if (y >= 346 && y < 394) {
             return (x < 0) ? Complications.COMPLICATION_TYPE_RECOVERY_TIME
                 : Complications.COMPLICATION_TYPE_STEPS;
         }

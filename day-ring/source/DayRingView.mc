@@ -132,20 +132,20 @@ class DayRingView extends WatchUi.WatchFace {
         // Weather and UV
         var tw = dc.getTextWidthInPixels(m.temp, _text);
         var uw = dc.getTextWidthInPixels(m.uv, _text);
-        var x = c - ((26 + 7 + tw + 28 + uw) / 2);
-        Ink.sky(dc, m.sky, x + 13, 84, 13);
-        left(dc, x + 33, 92, _text, FontBase.TEXT, m.temp, Ink.WHITE);
-        divider(dc, x + 33 + tw + 14, 92);
-        left(dc, x + 33 + tw + 28, 92, _text, FontBase.TEXT, m.uv,
+        var x = c - ((30 + 8 + tw + 24 + uw) / 2);
+        Ink.sky(dc, m.sky, x + 15, 85, 15);
+        left(dc, x + 38, 95, _text, FontBase.TEXT, m.temp, Ink.WHITE);
+        divider(dc, x + 38 + tw + 12, 95);
+        left(dc, x + 38 + tw + 24, 95, _text, FontBase.TEXT, m.uv,
             m.uvHigh ? Ink.RED : Ink.AMBER);
 
         middle(dc, c, 129, _date, FontBase.DATE, m.date, Ink.SOFT);
-        middle(dc, c, 221, _time, FontBase.TIME, timeText(clock), Ink.WHITE);
+        middle(dc, c, 222, _time, FontBase.TIME, timeText(clock), Ink.WHITE);
 
         // A thin outline, tight around the time
-        var bw = dc.getTextWidthInPixels(timeText(clock), _time) + 22;
+        var bw = dc.getTextWidthInPixels(timeText(clock), _time) + 24;
         dc.setPenWidth(2);
-        dc.drawRoundedRectangle(c - (bw / 2), 141, bw, 91, 15);
+        dc.drawRoundedRectangle(c - (bw / 2), 140, bw, 94, 16);
 
         // AM or PM, then seconds
         var under = "";
@@ -155,35 +155,35 @@ class DayRingView extends WatchUi.WatchFace {
         if (!_asleep) {
             under = under + (under.length() > 0 ? "  " : "") + clock.sec.format("%02d");
         }
-        middle(dc, c, 254, _small, FontBase.SMALL, under, Ink.TEAL);
+        middle(dc, c, 259, _small, FontBase.SMALL, under, Ink.TEAL);
 
         // Body battery, heart rate, active minutes
-        Ink.person(dc, c - 105, 285, 12.5, Ink.GREEN);
-        middle(dc, c - 105, 330, _big, FontBase.BIG, m.battery, Ink.WHITE);
-        Ink.heart(dc, c - 35, 285, 12.5, Ink.RED);
-        middle(dc, c - 35, 330, _big, FontBase.BIG, m.heart, Ink.RED);
-        Ink.stress(dc, c + 35, 285, 12.5, Ink.AMBER);
-        middle(dc, c + 35, 330, _big, FontBase.BIG, m.stress, Ink.WHITE);
-        Ink.timer(dc, c + 105, 285, 12.5, Ink.MAGENTA);
-        middle(dc, c + 105, 330, _big, FontBase.BIG, m.active, Ink.WHITE);
+        Ink.person(dc, c - 107, 288, 14, Ink.GREEN);
+        middle(dc, c - 107, 337, _big, FontBase.BIG, m.battery, Ink.WHITE);
+        Ink.heart(dc, c - 36, 288, 14, Ink.RED);
+        middle(dc, c - 36, 337, _big, FontBase.BIG, m.heart, Ink.RED);
+        Ink.stress(dc, c + 36, 288, 14, Ink.AMBER);
+        middle(dc, c + 36, 337, _big, FontBase.BIG, m.stress, Ink.WHITE);
+        Ink.timer(dc, c + 107, 288, 14, Ink.MAGENTA);
+        middle(dc, c + 107, 337, _big, FontBase.BIG, m.active, Ink.WHITE);
 
         // Notifications and watch battery, the same distance from the center
-        Ink.bubble(dc, c - 122, 246, 10, Ink.SOFT);
-        left(dc, c - 106, 254, _bold, FontBase.BOLD, m.notifications, Ink.WHITE);
+        Ink.bubble(dc, c - 134, 250, 11.5, Ink.SOFT);
+        left(dc, c - 116, 260, _bold, FontBase.BOLD, m.notifications, Ink.WHITE);
         var charge = m.charge.format("%d") + "%";
-        x = c + 132 - dc.getTextWidthInPixels(charge, _bold);
-        Ink.battery(dc, x - 16, 246, 11, m.charge, Ink.GREEN);
-        left(dc, x, 254, _bold, FontBase.BOLD, charge, Ink.WHITE);
+        x = c + 146 - dc.getTextWidthInPixels(charge, _bold);
+        Ink.battery(dc, x - 18, 250, 12.5, m.charge, Ink.GREEN);
+        left(dc, x, 260, _bold, FontBase.BOLD, charge, Ink.WHITE);
 
         // Recovery time and steps
         var rw = dc.getTextWidthInPixels(m.recovery, _bold);
         var sw = dc.getTextWidthInPixels(m.steps, _bold);
-        x = c - ((22 + 7 + rw + 28 + 20 + 7 + sw) / 2);
-        Ink.recovery(dc, x + 11, 365, 11, Ink.TEAL);
-        left(dc, x + 29, 372, _bold, FontBase.BOLD, m.recovery, Ink.WHITE);
-        divider(dc, x + 29 + rw + 14, 372);
-        Ink.feet(dc, x + 29 + rw + 38, 364, Ink.SOFT);
-        left(dc, x + 29 + rw + 55, 372, _bold, FontBase.BOLD, m.steps, Ink.WHITE);
+        x = c - ((24 + 7 + rw + 24 + 22 + 7 + sw) / 2);
+        Ink.recovery(dc, x + 12, 366, 12.5, Ink.TEAL);
+        left(dc, x + 31, 374, _bold, FontBase.BOLD, m.recovery, Ink.WHITE);
+        divider(dc, x + 31 + rw + 12, 374);
+        Ink.feet(dc, x + 31 + rw + 35, 365, Ink.SOFT);
+        left(dc, x + 31 + rw + 53, 374, _bold, FontBase.BOLD, m.steps, Ink.WHITE);
     }
 
     // --- always on ---
@@ -252,6 +252,6 @@ class DayRingView extends WatchUi.WatchFace {
     hidden function divider(dc, x, y) {
         Ink.pen(dc, Ink.LINE);
         dc.setPenWidth(2);
-        dc.drawLine(x, y - 20, x, y + 1);
+        dc.drawLine(x, y - 22, x, y + 1);
     }
 }
