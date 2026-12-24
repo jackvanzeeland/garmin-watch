@@ -47,8 +47,10 @@ module Ink {
         dc.setPenWidth(w);
         dc.drawLine(x0, y0, x1, y1);
         if (w >= 3) {
-            dc.fillCircle(x0, y0, w / 2.0);
-            dc.fillCircle(x1, y1, w / 2.0);
+            // The watch rounds a radius to whole pixels: 1 is 3 across, 2 is 5.
+            var cap = (w - 1) / 2;
+            dc.fillCircle(x0, y0, cap);
+            dc.fillCircle(x1, y1, cap);
         }
     }
 
@@ -109,12 +111,12 @@ module Ink {
 
     function sun(dc, x, y, k, color) {
         pen(dc, color);
-        dc.fillCircle(x, y, k * 0.46);
+        dc.fillCircle(x, y, (k * 0.46).toNumber());
         for (var i = 0; i < 8; i += 1) {
             var a = i * Math.PI / 4.0;
             var c = Math.cos(a);
             var s = Math.sin(a);
-            stroke(dc, x + (k * 0.68 * c), y + (k * 0.68 * s),
+            stroke(dc, x + (k * 0.78 * c), y + (k * 0.78 * s),
                 x + (k * 1.0 * c), y + (k * 1.0 * s), 2);
         }
     }
@@ -149,8 +151,10 @@ module Ink {
     function battery(dc, x, y, k, percent, color) {
         pen(dc, color);
         dc.setPenWidth(2);
-        dc.drawRoundedRectangle(x - k, y - (k * 0.55), k * 1.8, k * 1.1, 3);
-        dc.fillRectangle(x - k + 3, y - (k * 0.55) + 3, ((k * 1.8) - 6) * percent / 100.0, (k * 1.1) - 6);
+        var top = y - (k * 0.55).toNumber() + 1;
+        var tall = (k * 1.1).toNumber() - 1;
+        dc.drawRoundedRectangle(x - k, top, k * 1.8, tall, 3);
+        dc.fillRectangle(x - k + 3, top + 3, ((k * 1.8) - 6) * percent / 100.0, tall - 6);
         dc.fillRectangle(x + (k * 0.85), y - (k * 0.2), 2, k * 0.4);
     }
 
@@ -158,6 +162,7 @@ module Ink {
     function sport(dc, kind, x, y, k) {
         pen(dc, 0x000000);
         if (kind == Activity.SPORT_BASKETBALL) {
+            k -= 1;
             dc.fillCircle(x, y, k);
             pen(dc, 0xFFB060);
             dc.setPenWidth(1);
@@ -187,10 +192,15 @@ module Ink {
         var wet = (kind == :rain || kind == :snow);
         var cy = wet ? y - (k * 0.25) : y;
         pen(dc, SKY);
-        dc.fillCircle(x - (k * 0.45), cy + (k * 0.12), k * 0.42);
+        // Whole pixels, so the puffs and the flat base end on the same line.
+        var base = (cy + (k * 0.54)).toNumber();
+        var puff = (k * 0.4).toNumber();
+        var x0 = (x - (k * 0.45)).toNumber();
+        var x1 = (x + (k * 0.58)).toNumber();
+        dc.fillCircle(x0, base - puff, puff);
+        dc.fillCircle(x1, base - puff, puff);
         dc.fillCircle(x + (k * 0.08), cy - (k * 0.16), k * 0.55);
-        dc.fillCircle(x + (k * 0.58), cy + (k * 0.16), k * 0.38);
-        dc.fillRoundedRectangle(x - (k * 0.8), cy + (k * 0.05), k * 1.7, k * 0.49, k * 0.24);
+        dc.fillRectangle(x0, base - puff, x1 - x0, puff + 1);
         for (var i = -1; wet && i <= 1; i += 1) {
             var dx = x + (i * k * 0.5);
             if (kind == :rain) {

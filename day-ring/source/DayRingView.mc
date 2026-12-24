@@ -112,7 +112,7 @@ class DayRingView extends WatchUi.WatchFace {
             var bpm = _log.get(i);
             if (i > now || bpm == 0) {
                 Ink.pen(dc, Ink.FAINT);
-                dc.fillCircle(c + (191 * s), c - (191 * k), 1);
+                dc.fillRectangle(c + (191 * s) - 1, c - (191 * k) - 1, 2, 2);
             } else {
                 var before = between(i, i - 1);
                 var after = between(i, i + 1);
