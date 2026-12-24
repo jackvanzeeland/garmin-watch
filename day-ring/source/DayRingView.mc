@@ -60,8 +60,13 @@ class DayRingView extends WatchUi.WatchFace {
         _log.save();
     }
 
+    // On its own so the preview can hold the time still.
+    hidden function timeNow() {
+        return System.getClockTime();
+    }
+
     function onUpdate(dc) {
-        var clock = System.getClockTime();
+        var clock = timeNow();
         if (clock.min != _minute) {
             _minute = clock.min;
             _metrics.update();

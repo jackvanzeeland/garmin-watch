@@ -59,10 +59,9 @@ jobs:
           path: bin/sim/
           if-no-files-found: ignore
 
-  # Keeps the latest files on the "built" branch, so they can be downloaded from the repo's own pages.
+  # Puts the files on the "built" branch and the simulator's pictures in the README.
   publish:
     needs: [build, simulate]
-    if: always() && needs.build.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -73,14 +72,22 @@ jobs:
         with:
           path: /tmp/out
 
-      - name: Save to the built branch
+      - name: Refresh the README pictures
         run: |
-          source=$(git rev-parse --short HEAD)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p pictures && cp /tmp/out/simulator-*/pictures/*.png pictures/
+          git add pictures
+          # A push made with this job's own token never starts another build, and
+          # [skip ci] says so again.
+          git diff --cached --quiet || { git commit -qm "Refresh the simulator pictures [skip ci]" && git push origin HEAD:main; }
+
+      - name: Save the files to the built branch
+        run: |
+          source=$(git rev-parse --short "$GITHUB_SHA")
           git checkout --orphan built
           git rm -rfq . && git clean -fdxq
           cp /tmp/out/watch-files/*.prg .
-          mkdir simulator && cp /tmp/out/simulator-*/* simulator/ || true
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir pictures && cp /tmp/out/simulator-*/pictures/*.png pictures/
           git add -A && git commit -qm "Built from $source"
           git push -f origin built

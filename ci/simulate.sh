@@ -35,5 +35,11 @@ root=$PWD
 (cd $folder && monkeyc -f $jungle.jungle -d fr965 -o "$root/bin/$app-sample.prg" -y /tmp/key.der) || exit 1
 open_it "bin/$app-sample.prg" "$app-sample"
 
+# The pictures for the README, cut to the watch.
+mkdir -p $out/pictures
+cut() { convert "$out/$1.png" -crop 600x600+41+186 +repage -strip "$out/pictures/$2.png"; }
+cut "$app-sample-1" "$app"
+if [ "$app" = DayRing ]; then cut "$app-sample-2" "$app-always-on"; fi
+
 # Garmin's simulator prints any crash to the log.
 if grep -hiE "error|exception|watchdog" $out/*sample.log "$out/$app.log"; then exit 1; fi

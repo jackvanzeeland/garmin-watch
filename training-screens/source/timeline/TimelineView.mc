@@ -68,8 +68,13 @@ class TimelineView extends WatchUi.DataField {
         _drawChart(dc, 48, 300, 338, 78);
     }
 
+    // On its own so the preview can hold the time still.
+    function _timeNow() {
+        return System.getClockTime();
+    }
+
     function _drawTimeOfDay(dc) {
-        var now = System.getClockTime();
+        var now = _timeNow();
         var minutes = now.min.format("%02d");
         if (System.getDeviceSettings().is24Hour) {
             Ui.center(dc, 227, 76, 68, now.hour.format("%02d") + ":" + minutes, Ui.WHITE);

@@ -7,13 +7,17 @@ class PreviewView extends RunView {
 
     function initialize() {
         RunView.initialize();
+        _zones = FakeRun.ZONES;
     }
 
     // The simulator calls this once a second. Each call plays a stretch of the run.
     function compute(info) {
-        for (var i = 0; i < 300 && _at < FakeRun.SECONDS; i++) {
+        for (var i = 0; i < 300 && _at < 2452; i++) {
             _at += 1;
-            FakeRun.fill(_fake, _at);
+            _fake.currentHeartRate = 162;
+            _fake.currentSpeed = FakeRun.speed(_at);
+            _fake.elapsedDistance += _fake.currentSpeed;
+            _fake.timerTime = _at * 1000;
             RunView.compute(_fake);
         }
     }
