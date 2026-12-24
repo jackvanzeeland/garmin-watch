@@ -65,7 +65,9 @@ class TimelineView extends WatchUi.DataField {
         }
         Ui.left(dc, side, 276, 28, "avg " + Ui.number(_avgHr), Ui.GRAY, false);
 
-        _drawChart(dc, 48, 300, 338, 78);
+        // Ends early enough that the dot for now stays on the glass when the watch
+        // moves the picture against burn-in (up to about 10 pixels).
+        _drawChart(dc, 48, 300, 322, 78);
     }
 
     // On its own so the preview can hold the time still.
@@ -77,15 +79,15 @@ class TimelineView extends WatchUi.DataField {
         var now = _timeNow();
         var minutes = now.min.format("%02d");
         if (System.getDeviceSettings().is24Hour) {
-            Ui.center(dc, 227, 76, 68, now.hour.format("%02d") + ":" + minutes, Ui.WHITE);
+            Ui.center(dc, 227, 81, 68, now.hour.format("%02d") + ":" + minutes, Ui.WHITE);
             return;
         }
         var hour = now.hour % 12;
         if (hour == 0) {
             hour = 12;
         }
-        var edge = Ui.centerEdge(dc, 227, 76, 68, hour.format("%d") + ":" + minutes, Ui.WHITE);
-        Ui.left(dc, edge + 12, 76, 26, now.hour < 12 ? "AM" : "PM", Ui.TEAL, true);
+        var edge = Ui.centerEdge(dc, 227, 81, 68, hour.format("%d") + ":" + minutes, Ui.WHITE);
+        Ui.left(dc, edge + 12, 81, 26, now.hour < 12 ? "AM" : "PM", Ui.TEAL, true);
     }
 
     function _drawChart(dc, x, y, w, h) {

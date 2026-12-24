@@ -72,9 +72,9 @@ class RunView extends WatchUi.DataField {
         _drawRing(dc, _splits.progress());
 
         var name = _miles ? "mi" : "km";
-        var edge = Ui.centerEdge(dc, 227, 86, 60, pace, Ui.WHITE);
-        Ui.left(dc, edge + 10, 86, 26, "/" + name, Ui.GRAY, false);
-        edge = Ui.centerEdge(dc, 227, 206, far.length() <= 4 ? 136 : 120, far, Ui.WHITE);
+        var edge = Ui.centerEdge(dc, 227, 92, 58, pace, Ui.WHITE);
+        Ui.left(dc, edge + 10, 92, 26, "/" + name, Ui.GRAY, false);
+        edge = Ui.centerEdge(dc, 227, 206, far.length() <= 4 ? 136 : (far.length() == 5 ? 120 : 98), far, Ui.WHITE);
         Ui.left(dc, edge + 10, 206, 28, name, Ui.GRAY, false);
         Ui.rule(dc, 60, 394, 224);
 
@@ -89,17 +89,20 @@ class RunView extends WatchUi.DataField {
         _drawSplits(dc, _splits.done(), current);
     }
 
-    // The edge fills clockwise from the top over each mile (or km).
+    // Fills clockwise from the top over each mile (or km). The watch moves data
+    // fields around by up to about 10 pixels against burn-in, which the simulator
+    // doesn't show, so the ring stays 15 pixels off the edge.
     function _drawRing(dc, progress) {
-        dc.setPenWidth(12);
-        dc.setColor(0x1C3337, Graphics.COLOR_TRANSPARENT);
-        dc.drawCircle(227, 227, 220);
+        dc.setPenWidth(4);
+        dc.setColor(0x122226, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(227, 227, 207);
         // An arc that starts and ends on the same degree draws a full circle.
         var sweep = (progress * 360).toNumber();
         if (sweep >= 1) {
+            dc.setPenWidth(10);
             dc.setColor(Ui.TEAL, Graphics.COLOR_TRANSPARENT);
             var end = sweep > 90 ? 450 - sweep : 90 - sweep;
-            dc.drawArc(227, 227, 220, Graphics.ARC_CLOCKWISE, 90, end);
+            dc.drawArc(227, 227, 207, Graphics.ARC_CLOCKWISE, 90, end);
         }
     }
 
@@ -123,16 +126,16 @@ class RunView extends WatchUi.DataField {
             if (paces[i] > slow) { slow = paces[i]; }
         }
         var spread = slow - fast < 30 ? 30.0 : slow - fast;
-        var x = 227 - (n * 53 - 7) / 2.0;
+        var x = 227 - (n * 49 - 5) / 2.0;
         for (var i = 0; i < n; i++) {
             var isCurrent = current != null && i == n - 1;
-            var height = (22 + 28 * (slow - paces[i]) / spread).toNumber();
+            var height = (20 + 26 * (slow - paces[i]) / spread).toNumber();
             dc.setColor(isCurrent ? Ui.TEAL : 0x3B5F66, Graphics.COLOR_TRANSPARENT);
-            dc.fillRoundedRectangle(x, 366 - height, 46, height, 4);
+            dc.fillRoundedRectangle(x, 359 - height, 44, height, 4);
             var pace = _pace(paces[i]);
-            Ui.text(dc, x + 23, 390, pace.length() <= 4 ? 23 : 20, pace,
+            Ui.text(dc, x + 22, 382, pace.length() <= 4 ? 23 : 19, pace,
                 isCurrent ? Ui.TEAL : Ui.GRAY, Graphics.TEXT_JUSTIFY_CENTER, false);
-            x += 53;
+            x += 49;
         }
     }
 }
