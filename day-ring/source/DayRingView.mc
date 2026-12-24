@@ -44,6 +44,7 @@ class DayRingView extends WatchUi.WatchFace {
         _bold = WatchUi.loadResource(Rez.Fonts.BodyBold);
         _big = WatchUi.loadResource(Rez.Fonts.BigNumber);
         _small = WatchUi.loadResource(Rez.Fonts.SmallText);
+        Ink.icons = WatchUi.loadResource(Rez.Fonts.Icons);
     }
 
     function onExitSleep() {
@@ -127,8 +128,10 @@ class DayRingView extends WatchUi.WatchFace {
             var job = _metrics.workouts[w] as Lang.Array<Lang.Number>;
             var slot = job[0];
             if (slot >= 0 && slot < 144 && _log.get(slot) > 110) {
-                var at = polar(c, RING + (barLength(_log.get(slot)) / 2.0), angle(slot + 0.5));
-                Ink.sport(dc, job[1], at[0], at[1], 10);
+                var bpm = _log.get(slot);
+                var half = barLength(bpm) / 2.0;
+                var at = polar(c, RING + (half > 13 ? half : 13), angle(slot + 0.5));
+                Ink.sport(dc, job[1], at[0], at[1], Ink.heartColor(bpm));
             }
         }
 
@@ -221,7 +224,7 @@ class DayRingView extends WatchUi.WatchFace {
         Ink.recovery(dc, x + 11, 365, 11, Ink.TEAL);
         left(dc, x + 29, 372, _bold, FontBase.BOLD, m.recovery, Ink.WHITE);
         divider(dc, x + 29 + rw + 14, 372);
-        Ink.feet(dc, x + 29 + rw + 38, 364, 10, Ink.SOFT);
+        Ink.feet(dc, x + 29 + rw + 38, 364, Ink.SOFT);
         left(dc, x + 29 + rw + 55, 372, _bold, FontBase.BOLD, m.steps, Ink.WHITE);
     }
 

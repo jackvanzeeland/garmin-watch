@@ -88,12 +88,18 @@ module Ink {
         stroke(dc, x + (k * 0.6), y - (k * 0.56), x + (k * 0.74), y - (k * 0.42), 2);
     }
 
-    function feet(dc, x, y, k, color) {
+    // Two shoe prints.
+    function feet(dc, x, y, color) {
+        glyph(dc, "f", x, y, color);
+    }
+
+    // The icon font, from the view. It is drawn at the exact size it is shown,
+    // so small icons stay crisp. tools/make_icons.py makes it.
+    var icons = null;
+
+    function glyph(dc, letter, x, y, color) {
         pen(dc, color);
-        dc.fillEllipse(x - (k * 0.42), y - (k * 0.2), k * 0.3, k * 0.48);
-        dc.fillEllipse(x - (k * 0.42), y + (k * 0.65), k * 0.22, k * 0.23);
-        dc.fillEllipse(x + (k * 0.42), y - (k * 0.52), k * 0.3, k * 0.48);
-        dc.fillEllipse(x + (k * 0.42), y + (k * 0.33), k * 0.22, k * 0.23);
+        dc.drawText(x, y - 16, icons, letter, Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     // An arrow curling back on itself.
@@ -157,30 +163,14 @@ module Ink {
         dc.fillRectangle(x + (k * 0.85), y - (k * 0.2), 2, k * 0.4);
     }
 
-    // A small dark badge: basketball, shoe, or dumbbell for anything else.
-    function sport(dc, kind, x, y, k) {
-        pen(dc, 0x000000);
-        if (kind == Activity.SPORT_BASKETBALL) {
-            k -= 1;
-            dc.fillCircle(x, y, k);
-            pen(dc, 0xFFB060);
-            dc.setPenWidth(1);
-            dc.drawLine(x - k, y, x + k, y);
-            dc.drawLine(x, y - k, x, y + k);
-            dc.drawArc(x - (k * 1.3), y, k * 0.95, Graphics.ARC_CLOCKWISE, 48, 312);
-            dc.drawArc(x + (k * 1.3), y, k * 0.95, Graphics.ARC_CLOCKWISE, 228, 132);
-        } else if (kind == Activity.SPORT_RUNNING) {
-            dc.fillPolygon([
-                [x - k, y - (k * 0.65)], [x - (k * 0.6), y - (k * 0.45)],
-                [x - (k * 0.2), y - (k * 0.7)], [x + (k * 0.35), y - (k * 0.1)],
-                [x + (k * 0.95), y + (k * 0.1)], [x + k, y + (k * 0.6)],
-                [x - k, y + (k * 0.6)]
-            ]);
-        } else {
-            dc.fillRectangle(x - k, y - (k * 0.6), k * 0.45, k * 1.2);
-            dc.fillRectangle(x + (k * 0.55), y - (k * 0.6), k * 0.45, k * 1.2);
-            dc.fillRectangle(x - k, y - (k * 0.15), k * 2, k * 0.3);
-        }
+    // A dark badge: basketball, shoe, or dumbbell for anything else. The disc in
+    // the hill's own color keeps all of it readable on a hill narrower than it.
+    function sport(dc, kind, x, y, hill) {
+        pen(dc, hill);
+        dc.fillCircle(x, y, 13);
+        var letter = (kind == Activity.SPORT_BASKETBALL) ? "b"
+            : ((kind == Activity.SPORT_RUNNING) ? "s" : "d");
+        glyph(dc, letter, x, y, 0x000000);
     }
 
     function sky(dc, kind, x, y, k) {
@@ -190,16 +180,7 @@ module Ink {
         }
         var wet = (kind == :rain || kind == :snow);
         var cy = wet ? y - (k * 0.25) : y;
-        pen(dc, SKY);
-        // Whole pixels, so the puffs and the flat base end on the same line.
-        var base = (cy + (k * 0.54)).toNumber();
-        var puff = (k * 0.35).toNumber();
-        var x0 = (x - (k * 0.45)).toNumber();
-        var x1 = (x + (k * 0.58)).toNumber();
-        dc.fillCircle(x0, base - puff, puff);
-        dc.fillCircle(x1, base - puff, puff);
-        dc.fillCircle(x + (k * 0.08), cy - (k * 0.16), (k * 0.5).toNumber());
-        dc.fillRectangle(x0, base - puff, x1 - x0, puff + 2);
+        glyph(dc, "c", x, cy, SKY);
         for (var i = -1; wet && i <= 1; i += 1) {
             var dx = x + (i * k * 0.5);
             if (kind == :rain) {
