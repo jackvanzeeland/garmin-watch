@@ -42,15 +42,14 @@ module Ink {
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
     }
 
-    // A line with rounded ends.
+    // A line. A thick one gets rounded ends. On the watch even the smallest
+    // circle is wider than a 3 pixel line, so thinner lines go without.
     function stroke(dc, x0, y0, x1, y1, w) {
         dc.setPenWidth(w);
         dc.drawLine(x0, y0, x1, y1);
-        if (w >= 3) {
-            // The watch rounds a radius to whole pixels: 1 is 3 across, 2 is 5.
-            var cap = (w - 1) / 2;
-            dc.fillCircle(x0, y0, cap);
-            dc.fillCircle(x1, y1, cap);
+        if (w >= 5) {
+            dc.fillCircle(x0, y0, 1);
+            dc.fillCircle(x1, y1, 1);
         }
     }
 
@@ -194,13 +193,13 @@ module Ink {
         pen(dc, SKY);
         // Whole pixels, so the puffs and the flat base end on the same line.
         var base = (cy + (k * 0.54)).toNumber();
-        var puff = (k * 0.4).toNumber();
+        var puff = (k * 0.35).toNumber();
         var x0 = (x - (k * 0.45)).toNumber();
         var x1 = (x + (k * 0.58)).toNumber();
         dc.fillCircle(x0, base - puff, puff);
         dc.fillCircle(x1, base - puff, puff);
-        dc.fillCircle(x + (k * 0.08), cy - (k * 0.16), k * 0.55);
-        dc.fillRectangle(x0, base - puff, x1 - x0, puff + 1);
+        dc.fillCircle(x + (k * 0.08), cy - (k * 0.16), (k * 0.5).toNumber());
+        dc.fillRectangle(x0, base - puff, x1 - x0, puff + 2);
         for (var i = -1; wet && i <= 1; i += 1) {
             var dx = x + (i * k * 0.5);
             if (kind == :rain) {
