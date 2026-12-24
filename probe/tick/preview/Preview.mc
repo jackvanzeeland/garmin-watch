@@ -104,7 +104,7 @@ class PreviewClock {
 
 class PreviewView extends DayRingView {
     hidden var _updates = 0;
-    hidden var _t = 0;
+    hidden var _t = 1101;
 
     function initialize() {
         DayRingView.initialize();
@@ -123,7 +123,7 @@ class PreviewView extends DayRingView {
         _updates += 1;
         if (_updates == 9999) { _asleep = true; }
         DayRingView.onUpdate(dc);
-        if (_t < 1161) { _t += 3; WatchUi.requestUpdate(); }
+        if (_t < 1161) { _t += 5; WatchUi.requestUpdate(); }
         if (_t == 1161 && _updates < 2000) { _updates = 2000; System.println("reached 19:21"); }
     }
 }
