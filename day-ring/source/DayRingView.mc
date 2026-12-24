@@ -103,8 +103,11 @@ class DayRingView extends WatchUi.WatchFace {
             var slot = job[0];
             if (slot >= 0 && slot < 144 && ring.bpm(slot) > 110) {
                 var bpm = ring.bpm(slot);
-                var half = ring.height(bpm) / 2.0;
-                var at = polar(c, ring.INNER + (half > 14.5 ? half : 14.5), angle(slot + 0.5));
+                // In the middle of the hill, but clear of the edge
+                var out = ring.INNER + (ring.height(bpm) / 2.0);
+                if (out < ring.INNER + 14.5) { out = ring.INNER + 14.5; }
+                if (out > ring.EDGE - 14) { out = ring.EDGE - 14; }
+                var at = polar(c, out, angle(slot + 0.5));
                 Ink.sport(dc, job[1], at[0], at[1], Ink.heartColor(bpm));
             }
         }
@@ -113,14 +116,14 @@ class DayRingView extends WatchUi.WatchFace {
         var t = angle(now);
         Ink.pen(dc, Ink.WHITE);
         dc.fillPolygon([
-            polar(c, 184, t),
-            polar(c, 174, t - 0.045),
-            polar(c, 174, t + 0.045)
+            polar(c, ring.LINE - 6, t),
+            polar(c, ring.LINE - 16, t - 0.045),
+            polar(c, ring.LINE - 16, t + 0.045)
         ]);
 
         // Noon and midnight marks step aside while the pointer passes them.
-        if (now < 68 || now > 76) { Ink.sun(dc, c, 400, 10, Ink.AMBER); }
-        if (now > 4 && now < 140) { Ink.moon(dc, c, 54, 8, Ink.SKY); }
+        if (now < 68 || now > 76) { Ink.sun(dc, c, c + ring.LINE - 17, 10, Ink.AMBER); }
+        if (now > 4 && now < 140) { Ink.moon(dc, c, c - ring.LINE + 17, 8, Ink.SKY); }
     }
 
     hidden function drawFace(dc, c, clock) {

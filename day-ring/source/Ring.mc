@@ -13,11 +13,14 @@ using Toybox.Math;
 class Ring {
     // The dots and the wave share one line, LINE pixels from the center. At rest
     // the wave is REST thick, with the line through its middle, and it rises
-    // outward from there. The watch can move the whole picture a few pixels
-    // against burn-in, so nothing goes past 218 of the screen's 227.
-    const LINE = 190;
-    const REST = 5;
-    const INNER = 187.5;
+    // outward from there, LIFT pixels for each beat. It is kept thin and soft so
+    // the numbers in the middle come first. The watch can move the whole picture a
+    // few pixels against burn-in, so nothing goes past EDGE of the screen's 227.
+    const LINE = 199;
+    const REST = 3;
+    const LIFT = 0.09;
+    const INNER = LINE - (REST / 2.0);
+    const EDGE = 218;
 
     hidden var _c;                          // the screen's center
     hidden var _sin = [] as Lang.Array<Lang.Float>;
@@ -64,7 +67,7 @@ class Ring {
         var over = bpm - 45;
         if (over < 0) { over = 0; }
         if (over > 125) { over = 125; }
-        return REST + (over * 0.2);
+        return REST + (over * LIFT);
     }
 
     // Call once a minute. now is the time of day in slots.
@@ -153,15 +156,25 @@ class Ring {
     hidden function shade(rate) as Lang.Number {
         var known = _palette[rate];
         if (known == null) {
-            known = Ink.heartColor(rate) as Lang.Number;
+            known = Ink.mix(0x000000, Ink.heartColor(rate), strength(rate)) as Lang.Number;
             _palette[rate] = known;
         }
         return known;
     }
 
+    // How much of its full color the wave shows. Calm hours are soft and workouts
+    // stand out. Sleep keeps more, because dark blue is the hardest to see.
+    hidden function strength(rate) {
+        if (rate < 55) { return 0.78; }
+        if (rate < 75) { return 0.78 - ((rate - 55) * 0.009); }
+        if (rate < 100) { return 0.6; }
+        if (rate < 120) { return 0.6 + ((rate - 100) * 0.0125); }
+        return 0.85;
+    }
+
     function draw(dc) {
         // Yesterday's outline, behind today's wave
-        dc.setColor(0x7A8494, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(0x4A515C, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(2);
         var p = _ghost[0];
         for (var g = 1; g < 144; g += 1) {
@@ -204,6 +217,6 @@ class Ring {
 
     // A round end, on the dots' line.
     hidden function cap(dc, k) {
-        dc.fillCircle((_in[k][0] + _out[k][0]) / 2, (_in[k][1] + _out[k][1]) / 2, 2);
+        dc.fillCircle((_in[k][0] + _out[k][0]) / 2, (_in[k][1] + _out[k][1]) / 2, REST / 2);
     }
 }
