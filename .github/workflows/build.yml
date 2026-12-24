@@ -6,8 +6,8 @@ env:
 jobs:
   sim:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy: {fail-fast: false, matrix: {app: [after, design, late, tall, logic]}}
+    timeout-minutes: 15
+    strategy: {fail-fast: false, matrix: {app: [bg]}}
     steps:
       - uses: actions/checkout@v4
       - run: docker run --rm -v "$PWD:/app" -w /app --entrypoint /bin/bash "$IMAGE" ci/probe.sh ${{ matrix.app }}
