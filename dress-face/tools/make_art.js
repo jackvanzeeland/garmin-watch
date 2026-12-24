@@ -7,10 +7,11 @@ const root = path.join(__dirname, '..'), art = path.join(root, 'resources/drawab
 GlobalFonts.registerFromPath(process.argv[2], 'Jost');
 
 const N = 454, C = 227, RAD = Math.PI / 180, SECONDS_Y = 100, DATE_X = 169;
-const BRIGHT = {light: '#f6e4bd', dark: '#a07e44', barLight: '#f6e4bd', barDark: '#a07e44', width: 5.5, gap: 5};
-const DIM = {light: '#b5a27a', dark: '#6f5830', barLight: '#8c7a56', barDark: '#54431f', width: 4, gap: 4.4};
+// Deep golds, because pale ones turn white on the bright screen.
+const BRIGHT = {light: '#e2b550', dark: '#8a5f1c', barLight: '#e2b550', barDark: '#8a5f1c', width: 5.5, gap: 5};
+const DIM = {light: '#a88438', dark: '#664716', barLight: '#82642a', barDark: '#4d3611', width: 4, gap: 4.4};
 // Half a hand's outline: [half width, distance from the center], tail to tip.
-const HOUR = [[2.6, -24], [7, 16], [0.6, 126]];
+const HOUR = [[3.4, -22], [11, 22], [0.7, 106]];
 const MINUTE = [[2.2, -28], [5.6, 18], [0.6, 201]];
 const SECOND = [[1.2, -13], [1.2, 8], [0.6, 41]];
 
@@ -56,17 +57,17 @@ function dial(c, bright) {
             else bar(x, i * 30, i % 3 ? 178 : 166, 216, c);
         }
         if (!bright) return;
-        for (let i = 0; i < 60; i++) if (i % 5) circle(x, ...at(i * 6, 0, 211), 1.15, '#8d8676');
+        for (let i = 0; i < 60; i++) if (i % 5) circle(x, ...at(i * 6, 0, 211), 1.15, '#7a6233');
         const cy = C + SECONDS_Y;
-        x.strokeStyle = '#7d6536'; x.lineWidth = 1.3; x.beginPath(); x.arc(C, cy, 48, 0, 7); x.stroke();
+        x.strokeStyle = '#4d3b17'; x.lineWidth = 1.3; x.beginPath(); x.arc(C, cy, 48, 0, 7); x.stroke();
         for (let i = 0; i < 12; i++) {
-            x.strokeStyle = '#e6d3a8'; x.lineWidth = i % 3 ? 1.1 : 1.8;
+            x.strokeStyle = '#7a5f2b'; x.lineWidth = i % 3 ? 1.1 : 1.8;
             x.beginPath(); x.moveTo(...at(i * 30, 0, i % 3 ? 43 : 39, cy)); x.lineTo(...at(i * 30, 0, 48, cy)); x.stroke();
         }
     }, 4);
 }
 const hub = c => render(16, 16, x => { circle(x, 8, 8, 6, c.dark); circle(x, 8, 8, 4.2, c.light); });
-const pin = render(8, 8, x => circle(x, 4, 4, 3, BRIGHT.light));
+const pin = render(8, 8, x => circle(x, 4, 4, 3, '#a37d36'));
 
 fs.mkdirSync(art, {recursive: true});
 const names = [];

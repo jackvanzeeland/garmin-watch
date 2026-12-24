@@ -17,7 +17,8 @@ using Toybox.WatchUi;
 // minute. About 3% of the pixels are lit, and Garmin allows 10%.
 class BlackTieView extends WatchUi.WatchFace {
     hidden const SECONDS_Y = 100;       // the small dial, below the center
-    hidden const GOLD = 0xF6E4BD;
+    hidden const GOLD = 0xE2B550;
+    hidden const QUIET_GOLD = 0xA37D36; // the seconds hand, so the main hands stand out
 
     hidden var _asleep = false;
     hidden var _dimWhenAsleep = false;
@@ -86,18 +87,22 @@ class BlackTieView extends WatchUi.WatchFace {
         }
 
         dc.drawBitmap(x - Art.HALF, y - Art.HALF, _dial);
-        dc.setColor(dim ? 0x8F8A7E : 0xEBE4D5, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(dim ? 0x8A7549 : 0xD8B974, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x + Art.DATE_X, y + Art.DATE_Y, _font, dayNow().toString(), Graphics.TEXT_JUSTIFY_CENTER);
 
         if (!dim) {
-            hand(dc, x, y + SECONDS_Y, sec * 6, Art.SECOND, GOLD, GOLD);
+            hand(dc, x, y + SECONDS_Y, sec * 6, Art.SECOND, QUIET_GOLD, QUIET_GOLD);
             dc.drawBitmap(x - Art.PIN, y + SECONDS_Y - Art.PIN, _pin);
         }
 
         var minutes = clock.min + (sec / 60.0);
-        var light = dim ? 0xB5A27A : GOLD;
-        var dark = dim ? 0x6F5830 : 0xA07E44;
-        hand(dc, x, y, ((clock.hour % 12) * 30) + (minutes / 2.0), Art.HOUR, light, dark);
+        var light = dim ? 0xA88438 : GOLD;
+        var dark = dim ? 0x664716 : 0x8A5F1C;
+        var hours = ((clock.hour % 12) * 30) + (minutes / 2.0);
+        // A black edge first, so the hands stand clear of the seconds dial and the date.
+        edge(dc, x, y, hours, Art.HOUR);
+        edge(dc, x, y, minutes * 6, Art.MINUTE);
+        hand(dc, x, y, hours, Art.HOUR, light, dark);
         hand(dc, x, y, minutes * 6, Art.MINUTE, light, dark);
         dc.drawBitmap(x - Art.HUB, y - Art.HUB, _hub);
     }
@@ -130,6 +135,24 @@ class BlackTieView extends WatchUi.WatchFace {
         dc.fillPolygon(whole);
         dc.setColor(light, Graphics.COLOR_TRANSPARENT);
         dc.fillPolygon(half);
+    }
+
+    // A hand's outline in black, 2 pixels bigger all around.
+    hidden function edge(dc, x, y, degrees, shape) {
+        var a = Math.toRadians(degrees);
+        var s = Math.sin(a);
+        var k = Math.cos(a);
+        var last = shape.size() - 1;
+        var pts = [] as Lang.Array<Graphics.Point2D>;
+        for (var i = 0; i < 2 * shape.size(); i += 1) {
+            var n = i <= last ? i : (2 * last) + 1 - i;
+            var p = shape[n] as Lang.Array<Lang.Numeric>;
+            var wide = (p[0] + 2) * (i <= last ? -1 : 1);
+            var out = p[1] + (n == 0 ? -2 : (n == last ? 2 : 0));
+            pts.add(spot(x, y, s, k, wide, out));
+        }
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon(pts);
     }
 
     // A point on a turned hand: side is across it, out is along it.
