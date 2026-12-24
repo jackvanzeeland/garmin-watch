@@ -16,4 +16,7 @@ stress, active minutes today, recovery time and steps.
 ## Good to know
 - The ring fills from the heart rate the watch has kept since its last restart, then saves its own copy.
 - Always-on shows the date, time and thin workout marks, and stays under Garmin's 10% limit.
+- Garmin often has no stress reading while you move. The face then shows the last real one from the past two hours.
+- Up to half an hour without heart rate is drawn across. Longer stretches stay empty.
+- The cloud, shoe prints and workout badges are Material Design Icons, under the Apache License 2.0. `tools/make_icons.py` rebuilds them.
 - The font is Barlow, under the SIL Open Font License (see `resources/fonts`). `tools/make_fonts.py` rebuilds it.

@@ -8,4 +8,6 @@
     <font id="BodyBold" filename="BodyBold.fnt" antialias="true"/>
     <font id="BigNumber" filename="BigNumber.fnt" antialias="true"/>
     <font id="SmallText" filename="SmallText.fnt" antialias="true"/>
+    <!-- Written by tools/make_icons.py -->
+    <font id="Icons" filename="Icons.fnt" antialias="true"/>
 </fonts>

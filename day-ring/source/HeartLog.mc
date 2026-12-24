@@ -11,6 +11,7 @@ using Toybox.Time;
 class HeartLog {
     const BINS = 144;
     const BIN_SECONDS = 600;
+    const MAX_GAP = 3;
 
     hidden var _bins as Lang.Array<Lang.Number>;
     hidden var _ghost as Lang.Array<Lang.Number>;
@@ -25,12 +26,25 @@ class HeartLog {
     }
 
     function get(i) {
-        return _bins[i];
+        return bridged(_bins, i);
     }
 
     // The same slot, yesterday.
     function yesterday(i) {
-        return _ghost[i];
+        return bridged(_ghost, i);
+    }
+
+    // A slot's own reading. Up to half an hour with none, between two real
+    // readings, is drawn as a straight line from one to the other. A longer
+    // stretch stays empty, so the ring never makes up a workout or a nap.
+    hidden function bridged(day as Lang.Array<Lang.Number>, i as Lang.Number) as Lang.Number {
+        if (day[i] > 0) { return day[i]; }
+        var a = i - 1;
+        while (a >= 0 && i - a < MAX_GAP && day[a] == 0) { a -= 1; }
+        var b = i + 1;
+        while (b < BINS && b - i < MAX_GAP && day[b] == 0) { b += 1; }
+        if (a < 0 || b >= BINS || day[a] == 0 || day[b] == 0 || b - a - 1 > MAX_GAP) { return 0; }
+        return day[a] + ((day[b] - day[a]) * (i - a) / (b - a));
     }
 
     // Call once a minute.

@@ -6,14 +6,15 @@ using Toybox.Lang;
 // picture. Only the preview build includes this file.
 // After 25 seconds it switches to the always-on look.
 
-// A run at 6:30 and basketball at noon, up to 5:42 PM.
+// A run at 6:30 and basketball at noon, up to 5:42 PM. The 0 at 4:10 PM is a
+// missing reading, which the ring should draw across.
 const SAMPLE_TODAY = [
         50, 52, 50, 53, 52, 55, 55, 53, 54, 53, 53, 53, 51, 50, 51, 50, 50, 49,
         46, 46, 46, 46, 45, 47, 46, 47, 46, 46, 47, 49, 49, 49, 51, 50, 52, 53,
         52, 57, 64, 142, 149, 153, 153, 134, 89, 85, 82, 79, 75, 76, 70, 62, 65, 58,
         63, 61, 65, 67, 67, 74, 78, 78, 75, 73, 73, 68, 65, 65, 62, 62, 64, 67,
         149, 160, 154, 131, 131, 151, 162, 106, 91, 88, 85, 82, 63, 60, 72, 70, 73, 76,
-        77, 78, 76, 72, 66, 65, 61, 61, 62, 62, 68, 71, 73, 76, 78, 77, 71, 0,
+        77, 78, 76, 72, 66, 65, 61, 0, 62, 62, 68, 71, 73, 76, 78, 77, 71, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     ] as Lang.Array<Lang.Number>;
@@ -43,6 +44,25 @@ class PreviewLog extends HeartLog {
     }
 }
 
+// The newest samples empty, as they are on the watch while you move.
+class PreviewSample {
+    var when = null;
+    var data = null;
+    function initialize(value) {
+        data = value;
+    }
+}
+
+class PreviewSamples {
+    hidden var _left = [null, null, -1, 35];
+    function next() {
+        if (_left.size() == 0) { return null; }
+        var value = _left[0];
+        _left = _left.slice(1, null);
+        return new PreviewSample(value);
+    }
+}
+
 class PreviewMetrics extends Metrics {
     function initialize() {
         Metrics.initialize();
@@ -57,7 +77,7 @@ class PreviewMetrics extends Metrics {
         uvHigh = false;
         sky = :cloud;
         battery = "64";
-        stress = "35";
+        stress = (newestValid(new PreviewSamples()) as Lang.Number).format("%d");
         active = "43";
         recovery = "14h";
         steps = "8.2k";

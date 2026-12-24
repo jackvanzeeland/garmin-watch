@@ -25,6 +25,8 @@ class Metrics {
     var workouts = [] as Lang.Array;
     var charge = 0;         // watch battery, percent
 
+    // How many samples to look back through for a real one.
+    hidden const SAMPLES = 60;
     hidden var _untilWorkouts = 0;
     hidden const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     hidden const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -69,9 +71,26 @@ class Metrics {
         var n = System.getDeviceSettings().notificationCount;
         notifications = (n == null) ? "0" : n.format("%d");
         stress = "--";
-        var it = SensorHistory.getStressHistory({:period => 1});
+        var info = ActivityMonitor.getInfo();
+        var now = (info != null && info has :stressScore) ? info.stressScore : null;
+        if (now == null || now < 0 || now > 100) {
+            now = newestValid(SensorHistory.getStressHistory({:period => SAMPLES}));
+        }
+        if (now != null) { stress = now.format("%d"); }
+    }
+
+    // The newest real reading from the last two hours, or null. Garmin leaves
+    // samples empty while you move, so the very newest one often has no value.
+    function newestValid(it) as Lang.Number or Null {
         var s = (it != null) ? it.next() : null;
-        if (s != null && s.data != null) { stress = s.data.toNumber().format("%d"); }
+        while (s != null) {
+            var when = s.when;
+            if (when != null && Time.now().value() - when.value() > 7200) { return null; }
+            var v = s.data;
+            if (v != null && v >= 0 && v <= 100) { return v.toNumber(); }
+            s = it.next();
+        }
+        return null;
     }
 
     // Call every second while the wrist is raised.
@@ -149,11 +168,8 @@ class Metrics {
 
     hidden function readBodyBattery() {
         battery = "--";
-        var it = SensorHistory.getBodyBatteryHistory({:period => 1});
-        var s = (it != null) ? it.next() : null;
-        if (s != null && s.data != null) {
-            battery = s.data.toNumber().format("%d");
-        }
+        var now = newestValid(SensorHistory.getBodyBatteryHistory({:period => SAMPLES}));
+        if (now != null) { battery = now.format("%d"); }
     }
 
     hidden function round(v) {

@@ -37,5 +37,5 @@ for id,const,w,size,chars in FONTS:
       f'page id=0 file="{id}.png"',f'chars count={len(chars)}']+lines)+'\n')
     bases.append(f'    const {const} = {top};'); xml.append(f'    <font id="{id}" filename="{id}.fnt" antialias="true"/>')
     print(id,W,P,'base',top,'line',top+bot)
-open(os.path.join(out,'fonts.xml'),'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<fonts>\n'+'\n'.join(xml)+'\n</fonts>\n')
+open(os.path.join(out,'fonts.xml'),'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<fonts>\n'+'\n'.join(xml)+'\n    <!-- Written by tools/make_icons.py -->\n    <font id="Icons" filename="Icons.fnt" antialias="true"/>\n</fonts>\n')
 open(os.path.join(root,'source','FontBase.mc'),'w').write('// Top of the line to the baseline, in pixels, for each font.\n// Written by tools/make_fonts.py.\nmodule FontBase {\n'+'\n'.join(bases)+'\n}\n')
