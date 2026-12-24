@@ -5,7 +5,7 @@ using Toybox.System;
 using Toybox.WatchUi;
 
 // Day Ring: the rim is a 24-hour clock of today's heart rate, midnight at the
-// bottom and noon at the top. Workouts stand out as orange and red hills.
+// top and noon at the bottom. Workouts stand out as orange and red hills.
 //
 // Wrist raised: everything, redrawn each second.
 // Always on: date, time and thin workout marks, redrawn each minute. Garmin
@@ -119,8 +119,8 @@ class DayRingView extends WatchUi.WatchFace {
         ]);
 
         // Noon and midnight marks step aside while the pointer passes them.
-        if (now < 68 || now > 76) { Ink.sun(dc, c, 54, 10, Ink.AMBER); }
-        if (now > 4 && now < 140) { Ink.moon(dc, c, 401, 8, Ink.SKY); }
+        if (now < 68 || now > 76) { Ink.sun(dc, c, 400, 10, Ink.AMBER); }
+        if (now > 4 && now < 140) { Ink.moon(dc, c, 54, 8, Ink.SKY); }
     }
 
     hidden function drawFace(dc, c, clock) {
@@ -219,7 +219,7 @@ class DayRingView extends WatchUi.WatchFace {
 
     // Radians clockwise from the top for a ten-minute slot. Slot 0 is midnight.
     hidden function angle(slot) {
-        return Math.PI + (slot * Math.PI / 72.0);
+        return slot * Math.PI / 72.0;
     }
 
     hidden function polar(c, r, a) as Graphics.Point2D {

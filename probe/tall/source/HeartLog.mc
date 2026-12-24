@@ -5,8 +5,9 @@ using Toybox.Time;
 
 // Today's heart rate in 144 ten-minute averages, for the ring.
 //
-// The watch only keeps heart rate back to its last restart, so the averages
-// are also saved in the face's own storage. A restart then loses nothing.
+// The watch only shares about the last four hours, so the averages are also saved
+// in the face's own storage. A restart then loses nothing. NightLog saves them
+// while the screen is off.
 // An average of 0 means no reading for those ten minutes.
 class HeartLog {
     const BINS = 144;
@@ -54,32 +55,65 @@ class HeartLog {
 
     // Call once a minute.
     function update() {
-        var today = Time.today().value();
-        var now = Time.now().value();
+        var today = todayStart();
+        var now = timeNow();
         var bin = ((now - today) / BIN_SECONDS).toNumber();
         if (bin > BINS - 1) { bin = BINS - 1; }
 
         var from;
+        var away = true;
         if (today != _day) {
-            // First run, or midnight has passed.
+            // First run, or midnight has passed. The end of yesterday may still
+            // be missing, so look back past midnight too.
             save();
             _day = today;
             _lastBin = -1;
             _bins = emptyDay();
             load();
-            from = today;
+            from = now - (5 * 3600);
+            if (from > today) { from = today; }
         } else {
-            // Redo the previous ten minutes too, so each one ends complete.
-            from = today + ((bin - 1) * BIN_SECONDS);
-            if (from < today) { from = today; }
+            // From the last update on, which is longer ago if the screen was off.
+            // The slot before it is redone too, so each one ends complete.
+            from = today + ((_lastBin - 1) * BIN_SECONDS);
+            away = (bin > _lastBin + 1);
         }
 
         readHistory(from, now);
+        if (away) { fillFromNight(); }
 
         if (bin != _lastBin) {
             _lastBin = bin;
             save();
         }
+    }
+
+    // What was saved while the screen was off, for slots with nothing better.
+    hidden function fillFromNight() {
+        var kept = nightLog();
+        if (kept == null) { return; }
+        var first = _day / BIN_SECONDS;
+        for (var i = 0; i < BINS; i += 1) {
+            if (_bins[i] == 0) { _bins[i] = NightLog.at(kept, first + i); }
+            if (_ghost[i] == 0) { _ghost[i] = NightLog.at(kept, first - BINS + i); }
+        }
+    }
+
+    // These four are on their own so a test can stand in for the watch.
+    hidden function todayStart() as Lang.Number {
+        return Time.today().value();
+    }
+
+    hidden function timeNow() as Lang.Number {
+        return Time.now().value();
+    }
+
+    hidden function history(span) {
+        return ActivityMonitor.getHeartRateHistory(new Time.Duration(span), false);
+    }
+
+    hidden function nightLog() as Lang.Dictionary or Null {
+        return Application.Storage.getValue(NightLog.KEY) as Lang.Dictionary or Null;
     }
 
     function save() {
@@ -125,13 +159,13 @@ class HeartLog {
 
         var it = null;
         try {
-            it = ActivityMonitor.getHeartRateHistory(new Time.Duration(span), false);
+            it = history(span);
         } catch (e) {
             it = null;
         }
         if (it == null) { return; }
 
-        var cur = -1;
+        var cur = -1000;
         var sum = 0;
         var count = 0;
         var s = it.next();
@@ -141,7 +175,8 @@ class HeartLog {
             if (hr != null && when != null && hr > 0
                     && hr != ActivityMonitor.INVALID_HR_SAMPLE
                     && when.value() >= from) {
-                var i = ((when.value() - _day) / BIN_SECONDS).toNumber();
+                // Slots before midnight count down from -1.
+                var i = (when.value() / BIN_SECONDS) - (_day / BIN_SECONDS);
                 if (i != cur) {
                     commit(cur, sum, count);
                     cur = i;
@@ -157,8 +192,11 @@ class HeartLog {
     }
 
     hidden function commit(i, sum, count) {
-        if (count > 0 && i >= 0 && i < BINS) {
+        if (count == 0) { return; }
+        if (i >= 0 && i < BINS) {
             _bins[i] = (sum / count).toNumber();
+        } else if (i < 0 && i >= -BINS && _ghost[i + BINS] == 0) {
+            _ghost[i + BINS] = (sum / count).toNumber();
         }
     }
 

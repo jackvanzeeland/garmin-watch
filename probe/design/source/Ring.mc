@@ -36,8 +36,8 @@ class Ring {
     function initialize(center) {
         _c = center;
         for (var k = 0; k <= 288; k += 1) {
-            // Midnight at the bottom, clockwise
-            var a = Math.PI + (k * Math.PI / 144.0);
+            // Midnight at the top, clockwise
+            var a = k * Math.PI / 144.0;
             var s = Math.sin(a).toFloat();
             var o = Math.cos(a).toFloat();
             _sin.add(s);
@@ -71,7 +71,7 @@ class Ring {
     function update(log, now) {
         var cur = now.toNumber();
         var from = cur - 6;
-        if (log.day() != _day || now < _now || cur > _now + 3) {
+        if (log.day() != _day || now < _now || cur > _now + 1) {
             from = 0;
             if (log.day() != _day) { readGhost(log); }
         }
@@ -131,7 +131,7 @@ class Ring {
                 var room = now - (k / 2.0);
                 if (room <= 0) {
                     // The last point sits exactly at now.
-                    var a = Math.PI + (now * Math.PI / 72.0);
+                    var a = now * Math.PI / 72.0;
                     s = Math.sin(a).toFloat();
                     o = Math.cos(a).toFloat();
                     ease = 0.0;
