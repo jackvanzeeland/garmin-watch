@@ -2,6 +2,7 @@ name: Build watch files
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -52,3 +53,29 @@ jobs:
           name: simulator-${{ matrix.app }}
           path: bin/sim/
           if-no-files-found: ignore
+
+  # Keeps the latest files on the "built" branch, so they can be downloaded from the repo's own pages.
+  publish:
+    needs: [build, simulate]
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/out
+
+      - name: Save to the built branch
+        run: |
+          source=$(git rev-parse --short HEAD)
+          git checkout --orphan built
+          git rm -rfq . && git clean -fdxq
+          cp /tmp/out/watch-files/*.prg .
+          mkdir simulator && cp /tmp/out/simulator-*/* simulator/ || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Built from $source"
+          git push -f origin built
