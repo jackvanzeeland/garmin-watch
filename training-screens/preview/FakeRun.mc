@@ -48,4 +48,19 @@ module FakeRun {
         }
         return MILE / 521;
     }
+
+    // Heart rate for the second run screen: an easy start, a harder fourth mile,
+    // then a climb and a recovery in the mile under way.
+    function runHeartRate(t) {
+        var points = [[0, 100], [120, 122], [532, 134], [700, 146], [1056, 150], [1597, 153], [1750, 162],
+            [2126, 165], [2175, 150], [2230, 154], [2290, 168], [2330, 179], [2385, 181], [2425, 170], [2460, 168]];
+        for (var i = 1; i < points.size(); i++) {
+            if (t <= points[i][0]) {
+                var a = points[i - 1];
+                var b = points[i];
+                return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]);
+            }
+        }
+        return 168;
+    }
 }

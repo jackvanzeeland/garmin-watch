@@ -14,7 +14,7 @@ class PreviewView extends RunView {
     function compute(info) {
         for (var i = 0; i < 300 && _at < 2452; i++) {
             _at += 1;
-            _fake.currentHeartRate = 162;
+            _fake.currentHeartRate = FakeRun.runHeartRate(_at);
             _fake.currentSpeed = FakeRun.speed(_at);
             _fake.elapsedDistance += _fake.currentSpeed;
             _fake.timerTime = _at * 1000;

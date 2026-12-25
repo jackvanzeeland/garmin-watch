@@ -5,12 +5,16 @@ import Toybox.System;
 import Toybox.WatchUi;
 
 // Pace, distance, this split, heart rate, cadence, and the last few splits.
+// The ring and the splits take the color of the heart rate zone they were run in,
+// the same colors as on Timeline.
 class RunView extends WatchUi.DataField {
     var _miles = true;
     var _unit = 1609.344;
     var _splits = null;
     var _zones = null;
     var _hr = null;
+    var _heldHr = null;
+    var _heldAt = 0.0;
     var _cadence = null;
     var _distance = 0.0;
     var _speed = null;
@@ -30,6 +34,8 @@ class RunView extends WatchUi.DataField {
     function onTimerReset() {
         _splits = new Splits(_unit);
         _speed = null;
+        _heldHr = null;
+        _heldAt = 0.0;
     }
 
     function compute(info) {
@@ -49,8 +55,21 @@ class RunView extends WatchUi.DataField {
         }
         if (info.elapsedDistance != null && info.timerTime != null) {
             _distance = info.elapsedDistance.toFloat();
-            _splits.update(_distance, info.timerTime / 1000.0);
+            var seconds = info.timerTime / 1000.0;
+            // A short sensor dropout keeps the last reading. A longer one shows as teal.
+            if (_hr != null) {
+                _heldHr = _hr;
+                _heldAt = seconds;
+            } else if (seconds - _heldAt > 10) {
+                _heldHr = null;
+            }
+            _splits.update(_distance, seconds, _heldHr);
         }
+    }
+
+    // Teal means there was no heart rate to go by.
+    function _heartColor(heart) {
+        return heart == null ? Ui.TEAL : Ui.ZONE_COLORS[Ui.zoneOf(heart, _zones)];
     }
 
     // Slower than 30 minutes per unit reads as standing still.
@@ -69,7 +88,7 @@ class RunView extends WatchUi.DataField {
             Ui.center(dc, dc.getWidth() / 2, dc.getHeight() / 2 + 20, 60, far, Ui.WHITE);
             return;
         }
-        _drawRing(dc, _splits.progress());
+        _drawRing(dc, _splits.progress(), _splits.parts());
 
         var name = _miles ? "mi" : "km";
         var edge = Ui.centerEdge(dc, 227, 92, 58, pace, Ui.WHITE);
@@ -79,35 +98,52 @@ class RunView extends WatchUi.DataField {
         Ui.rule(dc, 60, 394, 224);
 
         var current = _splits.current();
-        Ui.center(dc, 116, 276, 50, _pace(current), Ui.TEAL);
+        Ui.center(dc, 116, 276, 50, _pace(current), _heartColor(_splits.currentHeart()));
         Ui.label(dc, 116, 302, 22, _miles ? "this mile" : "this km");
         Ui.center(dc, 227, 276, 50, Ui.number(_hr), Ui.ZONE_COLORS[Ui.zoneOf(_hr, _zones)]);
         Ui.label(dc, 227, 302, 22, "heart rate");
         Ui.center(dc, 334, 276, 50, Ui.number(_cadence), Ui.WHITE);
         Ui.label(dc, 334, 302, 22, "cadence");
 
-        _drawSplits(dc, _splits.done(), current);
+        _drawSplits(dc, _splits.done(), _splits.doneHeart(), current, _splits.currentHeart());
     }
 
     // Fills clockwise from the top over each mile (or km). The watch moves data
     // fields around by up to about 10 pixels against burn-in, which the simulator
     // doesn't show, so the ring stays 15 pixels off the edge.
-    function _drawRing(dc, progress) {
+    function _drawRing(dc, progress, parts) {
         dc.setPenWidth(4);
         dc.setColor(0x122226, Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(227, 227, 207);
-        // An arc that starts and ends on the same degree draws a full circle.
         var sweep = (progress * 360).toNumber();
-        if (sweep >= 1) {
-            dc.setPenWidth(10);
-            dc.setColor(Ui.TEAL, Graphics.COLOR_TRANSPARENT);
-            var end = sweep > 90 ? 450 - sweep : 90 - sweep;
-            dc.drawArc(227, 227, 207, Graphics.ARC_CLOCKWISE, 90, end);
+        dc.setPenWidth(10);
+        // One arc for each stretch in the same color.
+        var from = 0;
+        for (var i = 0; i < parts.size() && from < sweep; i++) {
+            var color = _heartColor(parts[i]);
+            if (i + 1 < parts.size() && _heartColor(parts[i + 1]) == color) {
+                continue;
+            }
+            var to = i + 1 < parts.size() ? (i + 1) * 360 / _splits.PARTS : sweep;
+            if (to > sweep) {
+                to = sweep;
+            }
+            if (to > from) {
+                // Starting a degree early leaves no seam where the color changes.
+                dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+                dc.drawArc(227, 227, 207, Graphics.ARC_CLOCKWISE, _angle(from > 0 ? from - 1 : 0), _angle(to));
+            }
+            from = to;
         }
     }
 
-    // Taller is faster. The split under way is the teal bar on the right.
-    function _drawSplits(dc, done, current) {
+    // Degrees clockwise from the top, as the watch counts them.
+    function _angle(degrees) {
+        return degrees > 90 ? 450 - degrees : 90 - degrees;
+    }
+
+    // Taller is faster. The split under way is on the right, with its time in white.
+    function _drawSplits(dc, done, hearts, current, currentHeart) {
         var paces = [] as Lang.Array<Lang.Numeric>;
         for (var i = 0; i < done.size(); i++) {
             paces.add(done[i]);
@@ -130,11 +166,11 @@ class RunView extends WatchUi.DataField {
         for (var i = 0; i < n; i++) {
             var isCurrent = current != null && i == n - 1;
             var height = (20 + 26 * (slow - paces[i]) / spread).toNumber();
-            dc.setColor(isCurrent ? Ui.TEAL : 0x3B5F66, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(_heartColor(isCurrent ? currentHeart : hearts[i]), Graphics.COLOR_TRANSPARENT);
             dc.fillRoundedRectangle(x, 359 - height, 44, height, 4);
             var pace = _pace(paces[i]);
             Ui.text(dc, x + 22, 382, pace.length() <= 4 ? 23 : 19, pace,
-                isCurrent ? Ui.TEAL : Ui.GRAY, Graphics.TEXT_JUSTIFY_CENTER, false);
+                isCurrent ? Ui.WHITE : Ui.GRAY, Graphics.TEXT_JUSTIFY_CENTER, false);
             x += 49;
         }
     }
