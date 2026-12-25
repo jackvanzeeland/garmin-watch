@@ -4,7 +4,7 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-// Pace, distance, this split, heart rate, cadence, and the last few splits.
+// Time of day, distance, average pace, heart rate, cadence, and the last few splits.
 // The ring and the splits take the color of the heart rate zone they were run in,
 // the same colors as on Timeline.
 class RunView extends WatchUi.DataField {
@@ -17,7 +17,7 @@ class RunView extends WatchUi.DataField {
     var _heldAt = 0.0;
     var _cadence = null;
     var _distance = 0.0;
-    var _speed = null;
+    var _seconds = 0.0;
 
     function initialize() {
         DataField.initialize();
@@ -33,7 +33,8 @@ class RunView extends WatchUi.DataField {
 
     function onTimerReset() {
         _splits = new Splits(_unit);
-        _speed = null;
+        _distance = 0.0;
+        _seconds = 0.0;
         _heldHr = null;
         _heldAt = 0.0;
     }
@@ -45,26 +46,23 @@ class RunView extends WatchUi.DataField {
         if (_cadence != null && _cadence > 0 && _cadence < 110) {
             _cadence = _cadence * 2;
         }
-        // Smooth pace over a few seconds so it stays readable.
-        if (info.currentSpeed == null) {
-            _speed = null;
-        } else if (_speed == null) {
-            _speed = info.currentSpeed.toFloat();
-        } else {
-            _speed = _speed * 0.7 + info.currentSpeed * 0.3;
-        }
         if (info.elapsedDistance != null && info.timerTime != null) {
             _distance = info.elapsedDistance.toFloat();
-            var seconds = info.timerTime / 1000.0;
+            _seconds = info.timerTime / 1000.0;
             // A short sensor dropout keeps the last reading. A longer one shows as teal.
             if (_hr != null) {
                 _heldHr = _hr;
-                _heldAt = seconds;
-            } else if (seconds - _heldAt > 10) {
+                _heldAt = _seconds;
+            } else if (_seconds - _heldAt > 10) {
                 _heldHr = null;
             }
-            _splits.update(_distance, seconds, _heldHr);
+            _splits.update(_distance, _seconds, _heldHr);
         }
+    }
+
+    // On its own so the preview can hold the time still.
+    function _timeNow() {
+        return System.getClockTime();
     }
 
     // Teal means there was no heart rate to go by.
@@ -82,7 +80,6 @@ class RunView extends WatchUi.DataField {
 
     function onUpdate(dc) {
         Ui.start(dc);
-        var pace = _pace(_speed == null || _speed < 0.3 ? null : _unit / _speed);
         var far = (_distance / _unit).format("%.2f");
         if (dc.getHeight() < 400) {
             Ui.center(dc, dc.getWidth() / 2, dc.getHeight() / 2 + 20, 60, far, Ui.WHITE);
@@ -91,21 +88,20 @@ class RunView extends WatchUi.DataField {
         _drawRing(dc, _splits.progress(), _splits.parts());
 
         var name = _miles ? "mi" : "km";
-        var edge = Ui.centerEdge(dc, 227, 92, 58, pace, Ui.WHITE);
-        Ui.left(dc, edge + 10, 92, 26, "/" + name, Ui.GRAY, false);
-        edge = Ui.centerEdge(dc, 227, 206, far.length() <= 4 ? 136 : (far.length() == 5 ? 120 : 98), far, Ui.WHITE);
+        Ui.timeOfDay(dc, _timeNow(), 92, 58);
+        var edge = Ui.centerEdge(dc, 227, 206, far.length() <= 4 ? 136 : (far.length() == 5 ? 120 : 98), far, Ui.WHITE);
         Ui.left(dc, edge + 10, 206, 28, name, Ui.GRAY, false);
         Ui.rule(dc, 60, 394, 224);
 
-        var current = _splits.current();
-        Ui.center(dc, 116, 276, 50, _pace(current), _heartColor(_splits.currentHeart()));
-        Ui.label(dc, 116, 302, 22, _miles ? "this mile" : "this km");
+        // The whole run so far, once there is enough distance for it to mean something.
+        Ui.center(dc, 116, 276, 50, _pace(_distance < 80 ? null : _seconds * _unit / _distance), Ui.WHITE);
+        Ui.label(dc, 116, 302, 22, "avg pace");
         Ui.center(dc, 227, 276, 50, Ui.number(_hr), Ui.ZONE_COLORS[Ui.zoneOf(_hr, _zones)]);
         Ui.label(dc, 227, 302, 22, "heart rate");
         Ui.center(dc, 334, 276, 50, Ui.number(_cadence), Ui.WHITE);
         Ui.label(dc, 334, 302, 22, "cadence");
 
-        _drawSplits(dc, _splits.done(), _splits.doneHeart(), current, _splits.currentHeart());
+        _drawSplits(dc, _splits.done(), _splits.doneHeart(), _splits.current(), _splits.currentHeart());
     }
 
     // Fills clockwise from the top over each mile (or km). The watch moves data

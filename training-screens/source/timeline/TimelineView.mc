@@ -50,7 +50,7 @@ class TimelineView extends WatchUi.DataField {
             return;
         }
 
-        _drawTimeOfDay(dc);
+        Ui.timeOfDay(dc, _timeNow(), 81, 68);
 
         var timer = Ui.clock(_seconds);
         var size = timer.length() <= 5 ? 120 : 100;
@@ -73,21 +73,6 @@ class TimelineView extends WatchUi.DataField {
     // On its own so the preview can hold the time still.
     function _timeNow() {
         return System.getClockTime();
-    }
-
-    function _drawTimeOfDay(dc) {
-        var now = _timeNow();
-        var minutes = now.min.format("%02d");
-        if (System.getDeviceSettings().is24Hour) {
-            Ui.center(dc, 227, 81, 68, now.hour.format("%02d") + ":" + minutes, Ui.WHITE);
-            return;
-        }
-        var hour = now.hour % 12;
-        if (hour == 0) {
-            hour = 12;
-        }
-        var edge = Ui.centerEdge(dc, 227, 81, 68, hour.format("%d") + ":" + minutes, Ui.WHITE);
-        Ui.left(dc, edge + 12, 81, 26, now.hour < 12 ? "AM" : "PM", Ui.TEAL, true);
     }
 
     function _drawChart(dc, x, y, w, h) {

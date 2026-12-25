@@ -73,6 +73,21 @@ module Ui {
         return x + dc.getTextWidthInPixels(str, font(dc, size, true)) / 2.0;
     }
 
+    // 6:42 with a small PM beside it, or 18:42 when the watch is set to 24 hours.
+    function timeOfDay(dc, now, y, size) {
+        var minutes = now.min.format("%02d");
+        if (System.getDeviceSettings().is24Hour) {
+            center(dc, 227, y, size, now.hour.format("%02d") + ":" + minutes, WHITE);
+            return;
+        }
+        var hour = now.hour % 12;
+        if (hour == 0) {
+            hour = 12;
+        }
+        var edge = centerEdge(dc, 227, y, size, hour.format("%d") + ":" + minutes, WHITE);
+        left(dc, edge + 12, y, 26, now.hour < 12 ? "AM" : "PM", TEAL, true);
+    }
+
     function start(dc) {
         dc.setColor(WHITE, 0x000000);
         dc.clear();

@@ -10,6 +10,10 @@ class PreviewView extends RunView {
         _zones = FakeRun.ZONES;
     }
 
+    function _timeNow() {
+        return new FakeClock();
+    }
+
     // The simulator calls this once a second. Each call plays a stretch of the run.
     function compute(info) {
         for (var i = 0; i < 300 && _at < 2452; i++) {
