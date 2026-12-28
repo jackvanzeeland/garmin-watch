@@ -1,11 +1,14 @@
 # Garmin watch files
 
-Four files for the Garmin Forerunner 965:
+Two watch faces and two training screens for the Garmin Forerunner 965 and Forerunner 570 47mm:
 
 - **DayRing.prg:** the Day Ring watch face
 - **BlackTie.prg:** the Black Tie watch face, a dress watch with hands
 - **Timeline.prg:** training screen for any activity
 - **RunSplits.prg:** second screen for runs
+
+Those are the Forerunner 965 files. For the Forerunner 570 47mm, take the ones ending in
+`-fr570-47mm.prg`. The 570 42mm has a smaller screen and is not supported.
 
 **[Download the newest files](https://github.com/jackvanzeeland/garmin-watch/tree/built)**
 
@@ -33,7 +36,7 @@ The watch faces when your wrist is down:
 ## Put them on the watch from Windows
 
 1. Close Garmin Express, plug the watch into the computer and open it in File Explorer.
-2. Download the four `.prg` files and copy them into `GARMIN\APPS`, then unplug the watch.
+2. Download the four `.prg` files for your watch and copy them into `GARMIN\APPS`, then unplug the watch.
 3. **Watch face:** hold the menu button, choose Watch Face and pick Day Ring or Black Tie.
 4. **Training screens:** hold the menu button, open Activities & Apps, the activity, its settings,
    then Data Screens. Add a custom screen with 1 field and pick Timeline from the Connect IQ

@@ -1,6 +1,6 @@
 # Black Tie
 
-A dress watch for the Garmin Forerunner 965: black dial, gold bars, pointed hands, a small seconds
+A dress watch for the Garmin Forerunner 965 and 570 47mm: black dial, gold bars, pointed hands, a small seconds
 dial and the date by 3.
 
 - **Wrist up:** redrawn each second.

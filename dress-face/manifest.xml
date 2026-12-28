@@ -8,6 +8,7 @@
         launcherIcon="@Drawables.LauncherIcon"
         minApiLevel="4.2.0">
         <iq:products>
+            <iq:product id="fr57047mm"/>
             <iq:product id="fr965"/>
         </iq:products>
         <iq:permissions>

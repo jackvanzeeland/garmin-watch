@@ -1,6 +1,6 @@
 # Day Ring
 
-A watch face for the Garmin Forerunner 965. The rim is a 24-hour clock of today's
+A watch face for the Garmin Forerunner 965 and 570 47mm. The rim is a 24-hour clock of today's
 heart rate: midnight at the top, noon at the bottom, workouts as orange and red hills.
 
 The numbers: weather, UV, date, time, notifications, watch battery, body battery, heart rate,
