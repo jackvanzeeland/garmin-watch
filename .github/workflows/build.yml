@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build the four files
+      - name: Build the files
         run: docker run --rm -v "$PWD:/app" -w /app --entrypoint /bin/bash "$IMAGE" ci/build.sh
 
       - uses: actions/upload-artifact@v4
@@ -41,6 +41,7 @@ jobs:
       fail-fast: false
       matrix:
         app: [DayRing, BlackTie, Timeline, RunSplits]
+        watch: [fr965, fr57047mm]
     steps:
       - uses: actions/checkout@v4
 
@@ -50,12 +51,12 @@ jobs:
           path: bin
 
       - name: Open it in Garmin's simulator
-        run: docker run --rm -v "$PWD:/app" -w /app --entrypoint /bin/bash "$IMAGE" ci/simulate.sh ${{ matrix.app }}
+        run: docker run --rm -v "$PWD:/app" -w /app --entrypoint /bin/bash "$IMAGE" ci/simulate.sh ${{ matrix.app }} ${{ matrix.watch }}
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: simulator-${{ matrix.app }}
+          name: simulator-${{ matrix.watch }}-${{ matrix.app }}
           path: bin/sim/
           if-no-files-found: ignore
 
@@ -76,7 +77,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p pictures && cp /tmp/out/simulator-*/pictures/*.png pictures/
+          mkdir -p pictures && cp /tmp/out/simulator-fr965-*/pictures/*.png pictures/
           git add pictures
           # A push made with this job's own token never starts another build, and
           # [skip ci] says so again.
@@ -88,6 +89,6 @@ jobs:
           git checkout --orphan built
           git rm -rfq . && git clean -fdxq
           cp /tmp/out/watch-files/*.prg .
-          mkdir pictures && cp /tmp/out/simulator-*/pictures/*.png pictures/
+          mkdir pictures && cp /tmp/out/simulator-fr965-*/pictures/*.png pictures/
           git add -A && git commit -qm "Built from $source"
           git push -f origin built

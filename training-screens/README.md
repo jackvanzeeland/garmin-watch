@@ -1,4 +1,4 @@
-# Training screens for the Forerunner 965
+# Training screens for the Forerunner 965 and 570 47mm
 
 Two full screen data fields:
 
